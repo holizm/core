@@ -32,7 +32,7 @@ test('only listed core themes are discovered alongside local themes', t => {
     fs.mkdirSync(path.join(catalog, 'theme100'))
     fs.mkdirSync(path.join(catalog, 'other'))
     const selection = path.join(runnable, 'coreThemes')
-    fs.writeFileSync(selection, 'theme100\n theme001 \n\ntheme100\n')
+    fs.writeFileSync(selection, 'theme100\n theme001\ttheme100 \n\ntheme100\n')
     assert.deepEqual(findThemeDirectories(runnable, catalog, selection), [
         '../siteThemes/theme001',
         '../siteThemes/theme100',

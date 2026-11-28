@@ -12,7 +12,7 @@ import {
 export default (repoPath, corePath, coreThemesPath) => {
     const directories = getDirs(repoPath).filter(name => /^theme\d+$/.test(name))
     if (corePath && coreThemesPath && isFile(coreThemesPath)) {
-        const themes = new Set(getLines(coreThemesPath).map(line => line.trim()).filter(Boolean))
+        const themes = new Set(getLines(coreThemesPath).flatMap(line => line.split(/\s+/)))
         for (const theme of themes) {
             if (!/^theme\d+$/.test(theme) || !isDir(join(corePath, theme))) {
                 throw new Error(`Unknown core theme '${theme}' in ${coreThemesPath}`)
