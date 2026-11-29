@@ -74,7 +74,8 @@ export default ({
         if (documentTitle) themeTitles[getThemeKey(directory)] = documentTitle
         if (description) themeDescriptions[getThemeKey(directory)] = description
         if (viewport) themeViewports[getThemeKey(directory)] = viewport
-        if (declaration?.defaultAppearance) themeDefaultAppearances[getThemeKey(directory)] = declaration.defaultAppearance
+        const defaultAppearance = branding?.defaultAppearance || declaration?.defaultAppearance
+        if (defaultAppearance) themeDefaultAppearances[getThemeKey(directory)] = defaultAppearance
     }
     const previewDirectory = join(home, 'siteThemes', 'data')
     if (multiThemed && isDir(previewDirectory)) {

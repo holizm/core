@@ -17,6 +17,9 @@ test('theme defaults remain declarative without changing undeclared system appea
         fs.mkdirSync(theme)
         fs.writeFileSync(path.join(theme, 'theme.json'), JSON.stringify({ defaultAppearance }))
     }
+    const brandingDirectory = path.join(directory, 'theme02', 'data')
+    fs.mkdirSync(brandingDirectory)
+    fs.writeFileSync(path.join(brandingDirectory, 'branding.json'), JSON.stringify({ defaultAppearance: 'dark' }))
     createSiteConfiguration({
         addVolume: () => {},
         containerHome: '/container',
@@ -30,7 +33,7 @@ test('theme defaults remain declarative without changing undeclared system appea
     const configuration = JSON.parse(source.replace(/^export default /, ''))
     assert.deepEqual(configuration.themeDefaultAppearances, {
         '01': 'dark',
-        '02': 'light',
+        '02': 'dark',
     })
     assert.equal(configuration.themeDefaultAppearances['03'], undefined)
 })
