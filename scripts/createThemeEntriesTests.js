@@ -5,7 +5,7 @@ import path from 'path'
 import test from 'node:test'
 import createThemeEntries from './createThemeEntries.js'
 
-test('createThemeEntries includes only existing theme page components', t => {
+test('theme heads resolve from the current source tree instead of static imports', t => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'themeEntries'))
     const repo = 'themeEntriesTest'
     const output = path.join('/tmp', repo)
@@ -36,10 +36,10 @@ test('createThemeEntries includes only existing theme page components', t => {
     })
     const heads = fs.readFileSync(path.join(output, 'site', 'themeHeads', 'index.jsx'), 'utf8')
     const indexes = fs.readFileSync(path.join(output, 'site', 'themeIndexes', 'index.jsx'), 'utf8')
-    assert.match(heads, /Theme01Head/)
-    assert.match(heads, /'core01': Themecore01Head/)
-    assert.match(heads, /themes\/core01\/pages\/head/)
-    assert.doesNotMatch(heads, /Theme02Head/)
+    assert.match(heads, /import\.meta\.glob\('\.\.\/themes\/\*\/pages\/head\.jsx'/)
+    assert.match(heads, /eager: true/)
+    assert.match(heads, /import: 'default'/)
+    assert.doesNotMatch(heads, /core01|Theme01Head/)
     assert.doesNotMatch(indexes, /Theme01Index/)
 })
 

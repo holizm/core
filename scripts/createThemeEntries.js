@@ -9,11 +9,6 @@ import {
 
 const entryConfigurations = [
     {
-        directory: 'themeHeads',
-        suffix: 'Head',
-        type: 'head',
-    },
-    {
         directory: 'themeIndexes',
         suffix: 'Index',
         type: 'index',
@@ -34,6 +29,15 @@ export default params => {
         themeDirectories,
     } = params
     if (!multiThemed) return
+    const headsDirectory = `/tmp/${repo}/${process}/themeHeads`
+    removeAndRecreateDir(headsDirectory)
+    writeFile(`${headsDirectory}/index.jsx`, `const heads = import.meta.glob('../themes/*/pages/head.jsx', {
+    eager: true,
+    import: 'default',
+})
+
+export default Object.fromEntries(Object.entries(heads).map(([path, head]) => [path.split('/')[2], head]))
+`)
     entryConfigurations.forEach(configuration => {
         const directory = `/tmp/${repo}/${process}/${configuration.directory}`
         removeAndRecreateDir(directory)
@@ -47,16 +51,11 @@ export default params => {
                 properties.push(`    '${theme}': () => import('../themes/${theme}/pages/layout'),`)
             }
             else {
-                if (configuration.type === 'index') createThemeIndexEntry({
+                createThemeIndexEntry({
                     directory,
                     theme,
                 })
-                const source = configuration.type === 'index'
-                    ?
-                    `./${theme}`
-                    :
-                    `../themes/${theme}/pages/${configuration.type}`
-                imports.push(`import ${component} from '${source}'`)
+                imports.push(`import ${component} from './${theme}'`)
                 properties.push(`    '${theme}': ${component},`)
             }
         })
