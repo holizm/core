@@ -116,3 +116,7 @@ export NODE_OPTIONS="--trace-deprecation"
 
 # Added by core install script
 export PATH=~/core/commands:$PATH
+
+reclone() {
+    source "${HOME}/core/commands/reclone"
+}

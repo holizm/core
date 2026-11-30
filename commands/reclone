@@ -1,12 +1,47 @@
-#!/usr/bin/env node
+#!/usr/bin/env bash
 
-import extract from '../scripts/extract.js'
-import { clear } from '../scripts/terminal.js'
+recloneRepository() {
+    local repoDirectory repoRoot origin githubRemote org repo cloneCommand
+    repoDirectory=$(pwd -P) || return
+    repoRoot=$(git rev-parse --show-toplevel) || return
+    if [[ "$repoRoot" != "$repoDirectory" || ! -d .git || -L .git ]]; then
+        printf '%s\n' 'Run reclone from the root of a Git checkout.' >&2
+        return 1
+    fi
 
-clear()
+    origin=$(git remote get-url origin) || return
+    githubRemote='^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)([[:alnum:]][[:alnum:]_-]*)/([[:alnum:]_.-]+)$'
+    if [[ ! "$origin" =~ $githubRemote ]]; then
+        printf '%s\n' 'The origin must be a GitHub repository.' >&2
+        return 1
+    fi
+    org=${BASH_REMATCH[2]}
+    repo=${BASH_REMATCH[3]%.git}
+    if [[ ! "$repo" =~ ^[[:alnum:]_][[:alnum:]_.-]*$ ]]; then
+        printf '%s\n' 'The origin has an invalid repository name.' >&2
+        return 1
+    fi
 
-const {
-    org,
-    repo,
-} = extract()
-console.log(org, repo)
+    cloneCommand=$(command -v clone) || return
+    cloneCommand=$(realpath -- "$cloneCommand") || return
+    if [[ "$cloneCommand" == "$repoDirectory/"* ]]; then
+        printf '%s\n' 'Recloning requires a clone command outside this checkout.' >&2
+        return 1
+    fi
+
+    cd -P -- .. || return
+    rm -rf -- "$repoDirectory" || return
+    cloneDestination=$repoDirectory "$cloneCommand" "$org" "$repo" || return
+    [[ -d "$repoDirectory/.git" ]] || return 1
+    git -C "$repoDirectory" remote get-url origin >/dev/null || return
+    cd -P -- "$repoDirectory" || return
+}
+
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+    recloneRepository
+else
+    recloneRepository || exit $?
+    if [[ -t 0 && -t 1 ]]; then
+        exec bash -i
+    fi
+fi

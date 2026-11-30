@@ -46,11 +46,11 @@ const listRepos = async org => {
 
 const cloneOnce = async (org, repo, dir) => {
     const cloneTimeout = !configuredTimeout && repo.toLowerCase() === 'sitethemes' ? 120 : timeoutSeconds
-    return await runOnTerminalAsync(`timeout ${cloneTimeout} gh repo clone ${org}/${repo} ${dir} 2>&1`) || ''
+    return await runOnTerminalAsync(`timeout ${cloneTimeout} gh repo clone ${org}/${repo} '${dir.replaceAll(`'`, `'\\''`)}' 2>&1`) || ''
 }
 
 const cloneWithRetry = async (org, repo) => {
-    const dir = path.join(baseDir, repo)
+    const dir = process.env.cloneDestination || path.join(baseDir, repo)
     if (await pathExists(dir)) {
         await setVcsIgnore(dir)
         info(`Skipping ${org}/${repo} (already exists)`)
