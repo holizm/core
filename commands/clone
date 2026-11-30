@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
-import path from 'path'
 import fs from 'fs/promises'
+import { availableParallelism } from 'os'
+import path from 'path'
 import {
     clear,
     runOnTerminalAsync,
 } from '../scripts/terminal.js'
 import {
-    divide,
     dividedError,
     info,
     warning,
@@ -15,13 +15,14 @@ import {
     error,
 } from '../scripts/logger.js'
 
+import setVcsIgnore from '../scripts/setVcsIgnore.js'
+
 clear()
-import setVcsIgnore from "../scripts/setVcsIgnore.js"
 
 const defaultOrg = 'holizm'
 const baseDir = process.env.HOME
-const timeoutSeconds = process.env.GitTimeout && `${process.env.GitTimeout}`.trim() !== '' ? Number(process.env.GitTimeout) : 15
-const cloneConcurrency = process.env.CloneConcurrency && `${process.env.CloneConcurrency}`.trim() !== '' ? Number(process.env.CloneConcurrency) : 8
+const configuredTimeout = process.env.GitTimeout?.trim()
+const timeoutSeconds = configuredTimeout ? Number(configuredTimeout) : 15
 const excludedRepos = ['fonts']
 
 const needsRetry = out => !out || /unexpected disconnect/i.test(out)
@@ -43,7 +44,10 @@ const listRepos = async org => {
     return out.trim().split('\n').filter(Boolean)
 }
 
-const cloneOnce = async (org, repo, dir) => await runOnTerminalAsync(`timeout ${timeoutSeconds} gh repo clone ${org}/${repo} ${dir} 2>&1`) || ''
+const cloneOnce = async (org, repo, dir) => {
+    const cloneTimeout = !configuredTimeout && repo.toLowerCase() === 'sitethemes' ? 120 : timeoutSeconds
+    return await runOnTerminalAsync(`timeout ${cloneTimeout} gh repo clone ${org}/${repo} ${dir} 2>&1`) || ''
+}
 
 const cloneWithRetry = async (org, repo) => {
     const dir = path.join(baseDir, repo)
@@ -72,36 +76,16 @@ const cloneWithRetry = async (org, repo) => {
     }
 }
 
-const mapLimit = async (items, limit, fn) => {
-    const ret = new Array(items.length)
-    let i = 0
-    const workers = Array(Math.min(limit, items.length)).fill(0).map(async () => {
-        while (true) {
-            const idx = i++
-            if (idx >= items.length) break
-            ret[idx] = await fn(items[idx], idx)
-        }
-    })
-    await Promise.all(workers)
-    return ret
-}
-
 const cloneOrg = async org => {
-    divide()
     info(`Cloning all repos from ${org}...`)
-    divide()
     const allRepos = await listRepos(org)
-    const repos = allRepos.filter(full => {
-        const [, repo] = full.split('/')
-        if (excludedRepos.includes(repo)) {
-            return false
-        }
-        return true
-    })
-    await mapLimit(repos, cloneConcurrency, async full => {
-        const [, repo] = full.split('/')
-        return cloneWithRetry(org, repo)
-    })
+    const repos = allRepos.map(full => full.split('/')[1]).filter(repo => !excludedRepos.includes(repo))
+    const pendingRepos = repos.values()
+    const clonePendingRepos = async () => {
+        for (const repo of pendingRepos) await cloneWithRetry(org, repo)
+    }
+    const workerCount = Math.min(availableParallelism(), repos.length)
+    await Promise.all(Array.from({ length: workerCount }, clonePendingRepos))
 }
 
 const [arg1, arg2] = process.argv.slice(2)
@@ -125,6 +109,4 @@ if (!arg1) {
     await cloneWithRetry(arg1, arg2)
 }
 
-divide()
 success('done')
-divide()
