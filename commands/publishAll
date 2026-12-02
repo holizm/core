@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+
+import path from 'path'
+import isApi from '../scripts/isApi.js'
+import isEtl from '../scripts/isEtl.js'
+import isPanel from '../scripts/isPanel.js'
+import isSite from '../scripts/isSite.js'
+import {
+    errorAndExit,
+    info,
+} from '../scripts/logger.js'
+import {
+    getDepth,
+    getDirs,
+} from '../scripts/os.js'
+import { runStreaming } from '../scripts/terminal.js'
+
+const root = process.cwd()
+const domain = process.argv[2]
+if (process.argv.length > 3 || (domain && !/^[a-z0-9][a-z0-9.-]*$/i.test(domain))) {
+    errorAndExit('Usage: publishAll [domain]')
+}
+
+if (getDepth(root) !== 3 || !getDirs(root).includes('common')) {
+    errorAndExit('Run publishAll from the root of a runnable repository')
+}
+
+const repo = path.basename(root)
+const apiProcesses = []
+const panelProcesses = []
+const siteProcesses = []
+
+for (const process of getDirs(root).sort()) {
+    if (process === 'common' || process.startsWith('.')) continue
+    const processPath = path.join(root, process)
+    const params = {
+        process,
+        processPath,
+        repo,
+    }
+    if (isEtl(params)) continue
+    if (isApi(params)) apiProcesses.push(process)
+    else if (isPanel(params)) panelProcesses.push(process)
+    else if (isSite(params)) siteProcesses.push(process)
+}
+
+const processes = [...apiProcesses, ...panelProcesses, ...siteProcesses]
+if (!processes.length) errorAndExit('No publishable processes found')
+
+const command = domain ? `publish ${domain}` : 'publish'
+info(`Publish order: ${processes.join(', ')}`)
+for (const process of processes) {
+    try {
+        await runStreaming(command, { cwd: path.join(root, process) })
+    }
+    catch (e) {
+        errorAndExit(`Publishing ${process} failed: ${e.message}`)
+    }
+}
