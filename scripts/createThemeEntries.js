@@ -31,26 +31,26 @@ export default params => {
     if (!multiThemed) return
     const headsDirectory = `/tmp/${repo}/${process}/themeHeads`
     removeAndRecreateDir(headsDirectory)
-    writeFile(`${headsDirectory}/index.jsx`, `const heads = import.meta.glob('../themes/*/pages/head.jsx', {
-    eager: true,
-    import: 'default',
+    const getHeads = options => `const heads = import.meta.glob('../themes/*/pages/head.jsx', {
+${options}    import: 'default',
 })
 
 export default Object.fromEntries(Object.entries(heads).map(([path, head]) => [path.split('/')[2], head]))
-`)
+`
+    writeFile(`${headsDirectory}/index.jsx`, getHeads('    eager: true,\n'))
+    writeFile(`${headsDirectory}/loaders.jsx`, getHeads(''))
     entryConfigurations.forEach(configuration => {
         const directory = `/tmp/${repo}/${process}/${configuration.directory}`
         removeAndRecreateDir(directory)
         const imports = []
         const properties = []
+        const loaders = []
         themeDirectories.forEach(themeDirectory => {
             if (!isFile(join(processPath, '..', themeDirectory, 'pages', `${configuration.type}.jsx`))) return
             const theme = getThemeKey(themeDirectory)
             const component = `Theme${theme}${configuration.suffix}`
-            if (configuration.type === 'layout') {
-                properties.push(`    '${theme}': () => import('../themes/${theme}/pages/layout'),`)
-            }
-            else {
+            loaders.push(`    '${theme}': () => import('../themes/${theme}/pages/${configuration.type}'),`)
+            if (configuration.type === 'index') {
                 createThemeIndexEntry({
                     directory,
                     theme,
@@ -59,8 +59,9 @@ export default Object.fromEntries(Object.entries(heads).map(([path, head]) => [p
                 properties.push(`    '${theme}': ${component},`)
             }
         })
+        if (configuration.type === 'index') writeFile(`${directory}/loaders.jsx`, `export default {\n${loaders.join('\n')}\n}\n`)
         const importBlock = imports.length ? `${imports.join('\n')}\n\n` : ''
-        const content = `${importBlock}export default {\n${properties.join('\n')}\n}\n`
+        const content = `${importBlock}export default {\n${(configuration.type === 'index' ? properties : loaders).join('\n')}\n}\n`
         writeFile(`${directory}/index.jsx`, content)
     })
 }

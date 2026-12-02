@@ -4,9 +4,10 @@ import fg from 'fast-glob'
 import { getContent } from '../../scripts/os.js'
 import addNamedSiteAliases from './addNamedSiteAliases.js'
 import getSiteModuleExports from './getSiteModuleExports.js'
+import getThemeEntryAliases from './getThemeEntryAliases.js'
 import writeSiteComponentBarrel from './writeSiteComponentBarrel.js'
 
-const getSiteComponentAliases = (srcBase, absolute = false) => {
+export default (srcBase, absolute) => {
     const directories = [
         'core',
         'coreContexts',
@@ -94,14 +95,7 @@ const getSiteComponentAliases = (srcBase, absolute = false) => {
         srcBase,
     })
 
-    for (const name of ['themeHeads', 'themeIndexes', 'themeLayouts', 'themeStyles']) {
-        if (!fs.existsSync(path.join(srcBase, name, 'index.jsx'))) continue
-        aliases[name] = absolute
-            ? path.join(srcBase, name)
-            : `./src/${name}`
-    }
+    Object.assign(aliases, getThemeEntryAliases(srcBase, absolute))
 
     return aliases
 }
-
-export default getSiteComponentAliases
