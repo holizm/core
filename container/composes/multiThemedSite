@@ -17,6 +17,7 @@ services:
             - processPath=${containerHome}/${repo}/${process}
             - isCiCd=${isCiCd}
             - deterministicPort=${deterministicPort}
+            - themeStyleCacheDirectory=${themeStyleCacheDirectory}
             - authSecret=t69bu9H55yXKQfUfx8fN
             - iamClientSecret=M8k36kf3wtF8JcO1F5vtiwHqI20dLmjU
             - iamIssuer=https://accounts.holism.ir/realms/development
@@ -70,6 +71,8 @@ services:
             - ${home}/site/loaderProvider.js:${containerHome}/${repo}/${process}/loaderProvider.js
             - ${home}/site/telemetry.js:${containerHome}/${repo}/${process}/telemetry.js
             - ${home}/site/themeStylesPlugin.js:${containerHome}/${repo}/${process}/themeStylesPlugin.js
+            - ${home}/site/themeStyleCache.js:${containerHome}/${repo}/${process}/themeStyleCache.js
+            - ${home}/site/themeStyleCandidates.js:${containerHome}/${repo}/${process}/themeStyleCandidates.js
             - ${home}/site/themeStyleCompiler.js:${containerHome}/${repo}/${process}/themeStyleCompiler.js
             - ${home}/site/themeAssets.js:${containerHome}/${repo}/${process}/themeAssets.js
             - ${home}/site/viteConfig.js:${containerHome}/${repo}/${process}/viteConfig.js

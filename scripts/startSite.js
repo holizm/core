@@ -398,6 +398,10 @@ export default params => {
     }
     params.addVolume(`/tmp/${repo}/${process}/siteConfiguration.js`, `${containerHome}/${repo}/${process}/src/siteConfiguration.js`)
     if (params.multiThemed) {
+        const themeStyleCache = `/var/tmp/${repo}/${process}/themeStyles`
+        createDirIfNotExists(themeStyleCache)
+        params.themeStyleCacheDirectory = '/var/tmp/themeStyles'
+        params.addVolume(themeStyleCache, params.themeStyleCacheDirectory)
         params.addVolume(`/tmp/${repo}/${process}/themeHeads`, `${containerHome}/${repo}/${process}/src/themeHeads`)
         params.addVolume(`/tmp/${repo}/${process}/themeIndexes`, `${containerHome}/${repo}/${process}/src/themeIndexes`)
         params.addVolume(`/tmp/${repo}/${process}/themeLayouts`, `${containerHome}/${repo}/${process}/src/themeLayouts`)
