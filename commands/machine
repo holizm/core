@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+
+import { homedir } from 'os'
+import { join } from 'path'
+import { runStreaming } from '../scripts/terminal.js'
+
+await runStreaming('./commands/machine --workstation', { cwd: join(homedir(), 'server') })
