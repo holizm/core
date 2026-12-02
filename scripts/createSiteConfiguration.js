@@ -36,15 +36,18 @@ export default ({
     const themeDescriptions = {}
     const themeDefaultAppearances = {}
     const themeMetadata = {}
+    const themeScores = {}
     const themeSources = {}
     const themeBranding = {}
     const themeViewports = {}
     for (const directory of multiThemed ? themeDirectories : []) {
+        const themeKey = getThemeKey(directory)
         const declarationPath = join(home, repo, directory, 'theme.json')
         const declaration = isFile(declarationPath) ? JSON.parse(getContent(declarationPath)) : null
         if (typeof declaration?.source === 'string' && /^https?:\/\//i.test(declaration.source) && URL.canParse(declaration.source)) {
-            themeSources[getThemeKey(directory)] = declaration.source
+            themeSources[themeKey] = declaration.source
         }
+        if (declaration?.score) themeScores[themeKey] = declaration.score
         const brandingPath = join(home, repo, directory, 'data', 'branding.json')
         const contentPath = join(home, repo, directory, 'data', 'home.json')
         const referencePath = join(home, repo, directory, 'data', 'originalHome.json')
@@ -54,7 +57,7 @@ export default ({
         const reference = isFile(referencePath) ? JSON.parse(getContent(referencePath))?.metadata : null
         const seo = isFile(seoPath) ? JSON.parse(getContent(seoPath)) : content?.seo
         const icons = branding?.icons || seo?.links?.filter(link => link.rel?.split(/\s+/).some(token => ['icon', 'apple-touch-icon'].includes(token)))
-        if (branding || icons?.length) themeBranding[getThemeKey(directory)] = {
+        if (branding || icons?.length) themeBranding[themeKey] = {
             ...branding,
             ...(icons?.length ? { icons } : {}),
         }
@@ -70,12 +73,12 @@ export default ({
             links: metadataLinks,
             meta: seo?.meta,
         }
-        if (metadata.links.length || metadata.meta?.length) themeMetadata[getThemeKey(directory)] = metadata
-        if (documentTitle) themeTitles[getThemeKey(directory)] = documentTitle
-        if (description) themeDescriptions[getThemeKey(directory)] = description
-        if (viewport) themeViewports[getThemeKey(directory)] = viewport
+        if (metadata.links.length || metadata.meta?.length) themeMetadata[themeKey] = metadata
+        if (documentTitle) themeTitles[themeKey] = documentTitle
+        if (description) themeDescriptions[themeKey] = description
+        if (viewport) themeViewports[themeKey] = viewport
         const defaultAppearance = branding?.defaultAppearance || declaration?.defaultAppearance
-        if (defaultAppearance) themeDefaultAppearances[getThemeKey(directory)] = defaultAppearance
+        if (defaultAppearance) themeDefaultAppearances[themeKey] = defaultAppearance
     }
     const previewDirectory = join(home, 'siteThemes', 'data')
     if (multiThemed && isDir(previewDirectory)) {
@@ -83,6 +86,7 @@ export default ({
     }
     if (Object.keys(themeTitles).length) configuration.themeTitles = themeTitles
     if (Object.keys(themeDescriptions).length) configuration.themeDescriptions = themeDescriptions
+    if (Object.keys(themeScores).length) configuration.themeScores = themeScores
     if (Object.keys(themeSources).length) configuration.themeSources = themeSources
     if (Object.keys(themeMetadata).length) configuration.themeMetadata = themeMetadata
     if (Object.keys(themeBranding).length) configuration.themeBranding = themeBranding

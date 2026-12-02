@@ -15,7 +15,11 @@ test('theme preview titles reuse the owning home content', t => {
     const themeSource = 'https://template.example/'
     const content = path.join(directory, 'theme01', 'data')
     fs.mkdirSync(content, { recursive: true })
-    fs.writeFileSync(path.join(directory, 'theme01', 'theme.json'), JSON.stringify({ source: themeSource }))
+    const score = { accessibility: 100 }
+    fs.writeFileSync(path.join(directory, 'theme01', 'theme.json'), JSON.stringify({
+        score,
+        source: themeSource,
+    }))
     fs.writeFileSync(path.join(content, 'home.json'), JSON.stringify({ seo: { title: 'Travel' } }))
     fs.writeFileSync(path.join(content, 'originalHome.json'), JSON.stringify({ metadata: {
         description: 'Reference description',
@@ -47,6 +51,7 @@ test('theme preview titles reuse the owning home content', t => {
     })
     const source = fs.readFileSync(path.join(directory, 'site', 'siteConfiguration.js'), 'utf8')
     const configuration = JSON.parse(source.replace(/^export default /, ''))
+    assert.deepEqual(configuration.themeScores, { '01': score })
     assert.deepEqual(configuration.themeSources, { '01': themeSource })
     assert.equal(configuration.themeTitles['01'], 'Travel')
     assert.equal(configuration.themeTitles['02'], 'Split content title')
