@@ -27,10 +27,15 @@ test('configBrowser preserves settings, is repeatable, and protects active or in
     }
     const browserDirectory = `${directory}/configuration/google-chrome`
     const settingsPath = `${browserDirectory}/Local State`
+    const defaultPreferences = `${browserDirectory}/Default/Preferences`
+    const deviceList = path => JSON.parse(JSON.parse(getContent(path)).devtools.preferences['custom-emulated-device-list'])
     try {
         await runOnTerminalAsync(command, options)
         const initialSettings = JSON.parse(getContent(settingsPath))
         assert.equal(initialSettings.devtools.remote_debugging['user-enabled'], true)
+        const devices = deviceList(defaultPreferences)
+        assert.deepEqual(devices.map(device => device.title), ['1-xs', '2-sm', '3-md', '4-lg', '5-xl', '6-xxl'])
+        const additionalPreferences = `${browserDirectory}/Profile 1/Preferences`
         const settings = {
             custom: [false, 0, 'Retained'],
             devtools: {
@@ -41,16 +46,25 @@ test('configBrowser preserves settings, is repeatable, and protects active or in
                 },
             },
         }
+        settings.profile = {
+            info_cache: {
+                Default: {},
+                'Profile 1': {},
+            },
+        }
         writeFile(settingsPath, JSON.stringify(settings))
         await runOnTerminalAsync(command, options)
         settings.devtools.remote_debugging['user-enabled'] = true
         assert.deepEqual(JSON.parse(getContent(settingsPath)), settings)
+        assert.deepEqual(deviceList(additionalPreferences), devices)
         const configured = getContent(settingsPath)
         await runOnTerminalAsync(command, options)
         assert.equal(getContent(settingsPath), configured)
+        deleteFile(defaultPreferences)
         writeFile(`${browserDirectory}/SingletonSocket`, '')
         await assert.rejects(runOnTerminalAsync(command, options), /Close Chrome completely/)
         assert.equal(getContent(settingsPath), configured)
+        assert.throws(() => getContent(defaultPreferences), { code: 'ENOENT' })
         deleteFile(`${browserDirectory}/SingletonSocket`)
         writeFile(settingsPath, '{invalid')
         await assert.rejects(runOnTerminalAsync(command, options))
