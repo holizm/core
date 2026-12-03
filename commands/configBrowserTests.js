@@ -34,7 +34,7 @@ test('configBrowser preserves settings, is repeatable, and protects active or in
         const initialSettings = JSON.parse(getContent(settingsPath))
         assert.equal(initialSettings.devtools.remote_debugging['user-enabled'], true)
         const devices = deviceList(defaultPreferences)
-        assert.deepEqual(devices.map(device => device.title), ['1-xs', '2-sm', '3-md', '4-lg', '5-xl', '6-xxl'])
+        assert.deepEqual(devices.map(device => device.title), ['1-xs', '2-sm', '3-md', '4-lg', '5-xl', '6-2xl', '7-3xl'])
         const additionalPreferences = `${browserDirectory}/Profile 1/Preferences`
         const settings = {
             custom: [false, 0, 'Retained'],

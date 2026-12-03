@@ -11,7 +11,8 @@ const canonicalDevices = [
     ['3-md', 768, 1024, ['mobile', 'touch']],
     ['4-lg', 1024, 768, ['touch']],
     ['5-xl', 1280, 800, []],
-    ['6-xxl', 1536, 864, []],
+    ['6-2xl', 1536, 864, []],
+    ['7-3xl', 1920, 1080, []],
 ].map(([title, width, height, capabilities]) => {
     const device = {
         capabilities,
@@ -35,7 +36,7 @@ const canonicalDevices = [
     return device
 })
 
-const canonicalTitles = new Set(canonicalDevices.map(device => device.title))
+const canonicalTitles = new Set(['6-xxl', ...canonicalDevices.map(device => device.title)])
 const deviceListKey = 'custom-emulated-device-list'
 
 export default preferencesPath => {
