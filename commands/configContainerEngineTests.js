@@ -20,6 +20,7 @@ test('validates the generated daemon configuration before installing and reloadi
     const configurationPath = `${directory}/configuration`
     const mirrorPath = `${directory}/mirrors`
     const run = context.mock.fn(command => {
+        if (command.startsWith('find ')) return String(process.getuid())
         if (command.startsWith('mktemp ')) return candidatePath
         if (command.startsWith('dockerd ')) {
             assert.deepEqual(JSON.parse(getContent(candidatePath)), {
