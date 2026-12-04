@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import getComposeBinds from './getComposeBinds.js'
 
 const bindPattern = /^(\s*)- (\/[^:]+):([^:]+)(:ro)?$/
 
@@ -29,14 +30,6 @@ const convertBind = line => {
 }
 
 const getBindSources = content => [...content.matchAll(/^\s+source: (\/.*)$/gm)].map(match => match[1])
-
-const getBinds = content => [...content.matchAll(/^[ \t]*- type: bind\n[ \t]+source: (\/.*)\n[ \t]+target: (\/.*)$/gm)].map(match => {
-    const bind = {
-        source: match[1],
-        target: match[2],
-    }
-    return bind
-})
 
 const pathIsInside = (childPath, parentPath) => childPath.startsWith(`${parentPath}/`)
 
@@ -82,7 +75,7 @@ export default composePath => {
     if (missingSources.length > 0) {
         throw new Error(`Missing bind mount sources in ${composePath}:\n${missingSources.join('\n')}`)
     }
-    ensureNestedBindTargets(getBinds(normalizedContent))
+    ensureNestedBindTargets(getComposeBinds(normalizedContent))
     if (normalizedContent !== content) {
         fs.writeFileSync(composePath, normalizedContent)
     }
