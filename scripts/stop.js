@@ -25,7 +25,17 @@ const removeContainer = async id => {
     await runOnTerminalAsync(`docker rm ${id} --force 2>&1`)
 }
 
-export default async (params = {}) => {
+const removeUnusedVersionedImages = async () => {
+    const images = await runOnTerminalAsync(`docker image ls --format '{{.Repository}}:{{.Tag}}'`)
+    for (const image of images.split('\n')) {
+        if (!/^[\w.:[\]/-]+:v?\d+(?:[._-][\w.-]*)?$/i.test(image)) continue
+        const containers = await runOnTerminalAsync(`docker ps -a -q --filter 'ancestor=${image}'`, { throwOnError: true })
+        if (!containers) await runOnTerminalAsync(`docker image rm -- '${image}'`)
+    }
+}
+
+export default async options => {
+    const params = options ?? {}
     const containers = await listContainers()
     const selector = params.containerName || params.pattern || 'all'
 
@@ -49,13 +59,12 @@ export default async (params = {}) => {
         check(name)
     }
 
-    if (!found) {
-        return
+    if (!params.containerName) {
+        if (found) await runOnTerminalAsync('docker system prune --force 2>&1')
+        if (found || !params.pattern) await removeUnusedVersionedImages()
     }
 
-    if (!params.containerName) {
-        await runOnTerminalAsync('docker system prune --force 2>&1')
-    }
+    if (!found) return
 
     divide()
     success(`Stopped ${selector}`)
