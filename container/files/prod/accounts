@@ -1,4 +1,6 @@
-FROM quay.io/keycloak/keycloak:latest AS builder
+ARG keycloakVersion=26.8.2
+
+FROM quay.io/keycloak/keycloak:${keycloakVersion} AS builder
 
 COPY ./phoneCode/target/phone-code-provider.jar /opt/keycloak/providers/
 
@@ -6,5 +8,5 @@ WORKDIR /opt/keycloak
 
 RUN /opt/keycloak/bin/kc.sh build --db=postgres
 
-FROM quay.io/keycloak/keycloak:latest
+FROM quay.io/keycloak/keycloak:${keycloakVersion}
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
