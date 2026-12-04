@@ -27,13 +27,18 @@ sudo() {
     if [[ "$*" == 'apt update -o APT::Update::Error-Mode=any' ]]; then
         return "$refreshStatus"
     fi
+    if [[ "$*" == 'apt-get -y --no-remove --fix-broken install' ]]; then
+        return "$repairStatus"
+    fi
     return "$upgradeStatus"
 }
 
 export -f getent clear sudo warning
-export refreshStatus=0 upgradeStatus=0 compassStatus=0
+export refreshStatus=0 repairStatus=0 upgradeStatus=0 compassStatus=0
 bash "$commandPath"
-expected=$(printf '%s\n' 'apt update -o APT::Update::Error-Mode=any' 'apt full-upgrade -y --fix-missing' 'compass')
+expectedRepair=$(printf '%s\n' 'apt update -o APT::Update::Error-Mode=any' 'apt-get -y --no-remove --fix-broken install')
+expectedUpgrade=$(printf '%s\n' "$expectedRepair" 'apt full-upgrade -y')
+expected=$(printf '%s\n' "$expectedUpgrade" 'compass')
 [[ "$(cat "$testDirectory/calls")" == "$expected" ]]
 
 export refreshStatus=100
@@ -42,14 +47,21 @@ bash "$commandPath"
 [[ "$(cat "$testDirectory/calls")" == "$expected" ]]
 [[ -s "$testDirectory/warning" ]]
 
-export upgradeStatus=100
+export refreshStatus=0 repairStatus=100
 rm "$testDirectory/calls"
 if bash "$commandPath"; then
     exit 1
 fi
-[[ "$(cat "$testDirectory/calls")" == "$expected" ]]
+[[ "$(cat "$testDirectory/calls")" == "$expectedRepair" ]]
 
-export refreshStatus=0 upgradeStatus=0 compassStatus=1
+export repairStatus=0 upgradeStatus=100
+rm "$testDirectory/calls"
+if bash "$commandPath"; then
+    exit 1
+fi
+[[ "$(cat "$testDirectory/calls")" == "$expectedUpgrade" ]]
+
+export upgradeStatus=0 compassStatus=1
 rm "$testDirectory/calls"
 if bash "$commandPath"; then
     exit 1

@@ -3,9 +3,10 @@ set -euo pipefail
 
 . "$scripts/installer.sh"
 
-runSetupStep rg install rg ripgrep
-
 runSetupStep configureApt "$setupDev/configureApt"
+sudo apt-get -y --no-remove --fix-broken install
+
+runSetupStep rg install rg ripgrep
 runSetupStep removeProblematicSources "$setupDev/removeProblematicSources"
 
 runSetupStep curl install curl
