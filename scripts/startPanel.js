@@ -159,9 +159,7 @@ const mapPanelUi = params => {
     } = params
     const panelUiPath = `${home}/${panelUiRepo}`
     const processPath = `${containerHome}/${repo}/${process}`
-    const rootMappings = {
-        'localization': 'localization',
-    }
+    const rootMappings = { localization: 'localization' }
     const sourceMappings = [
         'components',
         'head.html',
@@ -169,7 +167,7 @@ const mapPanelUi = params => {
         'index.css',
         'loader.html',
         'panel',
-        'panelUi.jsx',
+        'panel.jsx',
         'styles',
     ]
     const overlayDirectories = [

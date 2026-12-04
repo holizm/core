@@ -23,7 +23,7 @@ test('headless composition supplies its own bootstrap exports and preserves cust
         repo: 'phoneAi',
     }
     prepareHeadlessPanelUi(params)
-    const entryPath = path.join(processPath, 'panelUi.jsx')
+    const entryPath = path.join(processPath, 'panel.jsx')
     const entry = fs.readFileSync(entryPath, 'utf8')
     assert.match(entry, /export default \{/)
     for (const component of ['Error', 'ErrorBoundary', 'Loader', 'NoAccess']) {
@@ -32,17 +32,25 @@ test('headless composition supplies its own bootstrap exports and preserves cust
     assert.match(entry, /^import \{ Routing \} from 'panel'/m)
     assert.match(entry, /Root: Routing/)
     assert.doesNotMatch(entry, /simplePanel|complexPanel/)
-    assert.ok(volumes.some(([source, target]) => source === entryPath && target === '/container/phoneAi/userPanel/src/panelUi.jsx'))
+    assert.ok(volumes.some(([source, target]) => source === entryPath && target === '/container/phoneAi/userPanel/src/panel.jsx'))
     assert.match(fs.readFileSync(path.join(processPath, 'panel/error.jsx'), 'utf8'), /export default/)
     assert.match(fs.readFileSync(path.join(processPath, 'panel/loader.html'), 'utf8'), /class='loader'/)
     assert.match(fs.readFileSync(path.join(processPath, 'panel/initial.css'), 'utf8'), /@keyframes loaderSpin/)
     assert.ok(volumes.some(([source, target]) => target === '/container/phoneAi/userPanel/src/initial.css'))
     assert.ok(volumes.some(([source, target]) => target === '/container/phoneAi/userPanel/src/index.css'))
     assert.equal(fs.readFileSync(path.join(processPath, 'panel/index.css'), 'utf8'), `@import 'tailwindcss';\n`)
+    const legacyEntry = path.join(processPath, 'panelUi.jsx')
+    fs.renameSync(entryPath, legacyEntry)
+    volumes.length = 0
+    prepareHeadlessPanelUi(params)
+    assert.equal(fs.existsSync(entryPath), false)
+    assert.ok(volumes.some(([source, target]) => source === legacyEntry && target === '/container/phoneAi/userPanel/src/panel.jsx'))
+    volumes.length = 0
     fs.writeFileSync(path.join(processPath, 'panel/initial.css'), '.customLoader {}\n')
     fs.writeFileSync(entryPath, 'export default customUi\n')
     fs.writeFileSync(path.join(processPath, 'panel/error.jsx'), 'export default CustomError\n')
     prepareHeadlessPanelUi(params)
+    assert.ok(volumes.some(([source, target]) => source === entryPath && target === '/container/phoneAi/userPanel/src/panel.jsx'))
     assert.equal(fs.readFileSync(entryPath, 'utf8'), 'export default customUi\n')
     assert.equal(fs.readFileSync(path.join(processPath, 'panel/error.jsx'), 'utf8'), 'export default CustomError\n')
     assert.equal(fs.readFileSync(path.join(processPath, 'panel/initial.css'), 'utf8'), '.customLoader {}\n')

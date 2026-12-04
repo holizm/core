@@ -8,7 +8,7 @@ import {
 export default params => {
     const targetBase = `${params.containerHome}/${params.repo}/${params.process}/src`
     const files = [
-        ['panelUi.jsx', 'panelUiTemplate', 'panelUi.jsx'],
+        ['panel.jsx', 'panelTemplate', 'panel.jsx', 'panelUi.jsx'],
         ['panel/error.jsx', 'errorTemplate', 'panel/error.jsx'],
         ['panel/errorBoundary.jsx', 'errorBoundaryTemplate', 'panel/errorBoundary.jsx'],
         ['panel/loader.jsx', 'loaderTemplate', 'panel/loader.jsx'],
@@ -18,9 +18,14 @@ export default params => {
         ['panel/index.css', 'styleTemplate', 'index.css'],
         ['panel/loader.html', 'loaderMarkupTemplate', 'loader.html'],
     ]
-    for (const [source, template, target] of files) {
+    for (const [source, template, target, legacySource] of files) {
         const sourcePath = path.join(params.processPath, source)
         if (!isFile(sourcePath) || !getContent(sourcePath).trim()) {
+            const legacyPath = legacySource && path.join(params.processPath, legacySource)
+            if (isFile(legacyPath) && getContent(legacyPath).trim()) {
+                params.addVolume(legacyPath, `${targetBase}/${target}`)
+                continue
+            }
             writeFile(sourcePath, getContent(path.join(params.home, 'core/panel/headless', template)))
         }
         params.addVolume(sourcePath, `${targetBase}/${target}`)
