@@ -26,7 +26,7 @@ process.on('message', async message => {
     error = ''
     process.exitCode = 0
     process.argv[2] = message.file
-    if (!existsSync(message.file) || path.basename(message.file) === 'AGENTS.md' || path.basename(message.file) === 'report' || message.file.includes('/policies/')) {
+    if (!existsSync(message.file) || ['AGENTS.md', 'lock.json', 'report'].includes(path.basename(message.file)) || message.file.includes('/policies/')) {
         process.send({
             code: 0,
             error,
