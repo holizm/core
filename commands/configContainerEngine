@@ -1,3 +1,5 @@
+#!/usr/bin/env node
+
 import {
     exists,
     getContent,
@@ -5,9 +7,9 @@ import {
     writeFile,
 } from '../scripts/os.js'
 import { runOnTerminal } from '../scripts/terminal.js'
-import getContainerEngineConfiguration from './getContainerEngineConfiguration.js'
+import getContainerEngineConfiguration from '../setupDev/getContainerEngineConfiguration.js'
 
-const configureContainerEngineMirrors = (mirrorPath, configurationPath, run) => {
+const configContainerEngine = (mirrorPath, configurationPath, run) => {
     if (!exists(mirrorPath)) return
 
     run(`test -f ${mirrorPath} && test ! -L ${mirrorPath} && test -O ${mirrorPath} && test -z "$(find ${mirrorPath} -maxdepth 0 -perm /022 -print)"`)
@@ -30,8 +32,8 @@ const configureContainerEngineMirrors = (mirrorPath, configurationPath, run) => 
 }
 
 if (import.meta.main) {
-    configureContainerEngineMirrors('/var/tmp/containerEngineMirrors', '/etc/docker/daemon.json',
+    configContainerEngine('/var/tmp/containerEngineMirrors', '/etc/docker/daemon.json',
         command => runOnTerminal(command, { throwOnError: true }))
 }
 
-export default configureContainerEngineMirrors
+export default configContainerEngine

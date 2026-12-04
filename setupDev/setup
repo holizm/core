@@ -44,7 +44,7 @@ runSetupStep docker "$setupDev/docker"
 runSetupStep platformStartup "$setupDev/platformStartup"
 runSetupStep node "$setupDev/node"
 runSetupStep coreDependencies "$setupDev/coreDependencies"
-runSetupStep containerEngineMirrors sudo node "$setupDev/configureContainerEngineMirrors.js"
+runSetupStep configContainerEngine sudo node "$homeDir/core/commands/configContainerEngine"
 runSetupStep mongodbMemoryServer "$setupDev/mongodbMemoryServer"
 runSetupStep nginxConfiguration sudo homeDir="$homeDir" node "$setupDev/nginx"
 

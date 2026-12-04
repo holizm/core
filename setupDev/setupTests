@@ -10,8 +10,8 @@ runSetupStep() {
     if [[ $1 == archive ]]; then
         [[ $2 == install && $3 == 7z && $4 == 7zip ]] || exit 1
     fi
-    if [[ $1 == containerEngineMirrors ]]; then
-        [[ $2 == sudo && $3 == node && $4 == "$setupDev/configureContainerEngineMirrors.js" ]] || exit 1
+    if [[ $1 == configContainerEngine ]]; then
+        [[ $2 == sudo && $3 == node && $4 == "$homeDir/core/commands/configContainerEngine" ]] || exit 1
     fi
     if [[ $1 == configureGitHub || $1 == compass ]]; then
         [[ $2 == --interactive && $3 == "$setupDev/$1" ]] || exit 1
@@ -29,4 +29,4 @@ mapfile -t steps < "$testDirectory/steps"
 [[ $(rg -c '^removeProblematicSources$' "$testDirectory/steps") == 1 ]]
 [[ $(rg -c '^compass$' "$testDirectory/steps") == 1 ]]
 [[ $(rg -c '^archive$' "$testDirectory/steps") == 1 ]]
-[[ $(rg -c '^containerEngineMirrors$' "$testDirectory/steps") == 1 ]]
+[[ $(rg -c '^configContainerEngine$' "$testDirectory/steps") == 1 ]]
