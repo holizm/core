@@ -23,7 +23,7 @@ test('status checks committed, staged and untracked files and continues after a 
     mkdirSync(repository)
     const checkerDirectory = join(directory, 'core', 'commands')
     mkdirSync(checkerDirectory, { recursive: true })
-    writeFileSync(join(checkerDirectory, 'check'), '#!/bin/sh\nprintf "Checked %s %s\\n" "$1" "$2"\ncase "$1" in *staged.js) exit 1;; esac\n', { mode: 0o755 })
+    writeFileSync(join(checkerDirectory, 'check'), '#!/bin/sh\nprintf "Started %s\\n" "$1"\nshift\nprintf "Checked %s\\n" "$@"\nexit 1\n', { mode: 0o755 })
 
     const git = command => runOnTerminal(`git -C '${repository}' ${command}`, { throwOnError: true })
     const commit = message => git(`-c user.email=test@example.com -c user.name=Test -c commit.gpgsign=false commit -m ${message}`)
@@ -51,7 +51,8 @@ test('status checks committed, staged and untracked files and continues after a 
         throwOnError: true,
     })
     for (const name of ['committed.js', 'staged.js', 'unstaged.js', `untracked's file.js`]) {
-        assert.ok(output.includes(`Checked ${repository}/${name} --noClear`), output)
+        assert.ok(output.includes(`Checked ${repository}/${name}\n`), output)
     }
+    assert.deepEqual(output.match(/Started --noClear/g), ['Started --noClear'])
     assert.ok(!output.includes(`Checked ${repository}/base.js`), output)
 })

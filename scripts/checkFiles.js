@@ -4,10 +4,9 @@ import { availableParallelism } from 'os'
 import path from 'path'
 import reportPolicyTimings from './reportPolicyTimings.js'
 
-const target = path.resolve(process.argv[2] || process.cwd())
 const workerPath = path.resolve(import.meta.dirname, 'checkPolicyWorker.js')
 
-const findFiles = () => new Promise((resolve, reject) => {
+const findFiles = target => new Promise((resolve, reject) => {
     const finder = spawn('find', ['-H', target, '-mindepth', '1', '-type', 'f', '-not', '-name', '.git', '-not', '-path', '*/.git/*', '-print0'])
     const chunks = []
     finder.stdout.on('data', chunk => chunks.push(chunk))
@@ -41,16 +40,17 @@ const runFile = (child, file) => new Promise((resolve, reject) => {
     child.send({ file })
 })
 
-const files = statSync(target).isFile() ? [target] : await findFiles()
-const parallelism = Math.min(availableParallelism(), Math.max(files.length, 1))
+const args = process.argv.slice(2)
+const targets = (args.length ? args : [process.cwd()]).map(target => path.resolve(target))
+const targetFiles = await Promise.all(targets.map(target => statSync(target).isFile() ? [target] : findFiles(target)))
+const files = [...new Set(targetFiles.flat())]
+const parallelism = Math.min(availableParallelism(), files.length)
 let next = 0
 let failures = 0
 const fileTimings = []
 
 await Promise.all(Array.from({ length: parallelism }, async () => {
-    const child = spawn(process.execPath, [workerPath], {
-        stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
-    })
+    const child = spawn(process.execPath, [workerPath], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] })
     while (next < files.length) {
         const index = next++
         const result = await runFile(child, files[index])

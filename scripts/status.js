@@ -2,14 +2,18 @@ import findRepos from './findRepos.js'
 import isFile from './isFile.js'
 import {
     divide,
+    error,
     info,
     warning,
 } from './logger.js'
-import { runOnTerminal } from './terminal.js'
+import {
+    runOnTerminal,
+    runStreaming,
+} from './terminal.js'
 
 const quote = value => `'${value.replaceAll(`'`, `'\\''`)}'`
 
-const getRepoStatus = repoPath => {
+const getRepoStatus = (repoPath, files) => {
     const git = `git -C ${quote(repoPath)}`
     const status = runOnTerminal(`${git} status --porcelain=v1 --branch`)
     const [branch, ...changes] = status.split('\n')
@@ -42,11 +46,10 @@ const getRepoStatus = repoPath => {
     const committed = ahead
         ? runOnTerminal(`${git} diff --name-only -z '@{upstream}...HEAD'`).split('\0')
         : []
-    const check = quote(`${process.env.HOME}/core/commands/check`)
-    for (const file of new Set([...changed, ...committed])) {
+    for (const file of [...changed, ...committed]) {
         if (!file) continue
         const filePath = `${repoPath}/${file}`
-        if (isFile(filePath)) runOnTerminal(`${check} ${quote(filePath)} --noClear`, { show: true })
+        if (isFile(filePath)) files.add(filePath)
     }
 
     const result = {
@@ -57,4 +60,18 @@ const getRepoStatus = repoPath => {
     return result
 }
 
-export default search => findRepos(search).map(getRepoStatus)
+export default async searches => {
+    const files = new Set()
+    const repositories = [...new Set(searches.flatMap(findRepos))]
+    const statuses = repositories.map(repo => getRepoStatus(repo, files))
+    if (files.size) {
+        const check = quote(`${process.env.HOME}/core/commands/check`)
+        try {
+            await runStreaming(`${check} --noClear ${[...files].map(quote).join(' ')}`)
+        }
+        catch (e) {
+            error(e.message)
+        }
+    }
+    return statuses
+}

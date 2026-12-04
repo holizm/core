@@ -40,9 +40,7 @@ divide()
 info('Getting the current status ...')
 divide()
 
-const results = searchTerms
-    .flatMap(search => status(search))
-    .filter((result, index, allResults) => allResults.findIndex(item => item.repo === result.repo) === index)
+const results = await status(searchTerms)
 
 divide()
 warning('Still pushing? (y,n)')

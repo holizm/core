@@ -1,40 +1,45 @@
 #!/usr/bin/env bash
 
-if [[ $2 != --noClear ]]; then
+targets=()
+noClear=false
+for argument; do
+    if [[ $argument == --noClear ]]; then
+        noClear=true
+    elif [[ -n $argument ]]; then
+        targets+=("$argument")
+    fi
+done
+
+if [[ $noClear == false ]]; then
     clear
 fi
 . $HOME/core/scripts/logger.sh
 
-target=$1
-home=$HOME
-
-if [[ $target == "" ]]; then
-    target=$PWD
+if [[ ${#targets[@]} == 0 ]]; then
+    targets+=("$PWD")
 fi
 
-if [[ $target == / ]]; then
-    error 'Checking the root is not possible'
-    exit 1
-fi
+for target in "${targets[@]}"; do
+    if [[ $target == / ]]; then
+        error 'Checking the root is not possible'
+        exit 1
+    fi
 
-if [[ ! -e $target ]]; then
-    error 'File does not exist'
-    exit 1
-fi
+    if [[ ! -e $target ]]; then
+        error 'File does not exist'
+        exit 1
+    fi
+done
 
 divide
-info "Checking $target ..."
-divide
-
-if [[ $target = /* ]]; then
-    target=$target
-elif [[ $target = ./* ]]; then
-    target=$PWD/${target/.\//}
+if [[ ${#targets[@]} == 1 ]]; then
+    info "Checking ${targets[0]} ..."
 else
-    target=$PWD/$target
+    info "Checking ${#targets[@]} paths ..."
 fi
+divide
 
-node "$home/core/scripts/checkFiles.js" "$target"
+node "$HOME/core/scripts/checkFiles.js" "${targets[@]}"
 checkStatus=$?
 
 # findRepos $target |
