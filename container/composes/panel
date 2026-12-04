@@ -55,6 +55,7 @@ services:
             - ${home}/panel/silentCheckSso.html:${containerHome}/${repo}/${process}/public/silent-check-sso.html
             - ${home}/panel/src/core:${containerHome}/${repo}/${process}/src/core
             - ${home}/panel/src/contexts:${containerHome}/${repo}/${process}/src/contexts
+            - ${home}/panel/src/display:${containerHome}/${repo}/${process}/src/display
             - ${home}/panel/src/hooks:${containerHome}/${repo}/${process}/src/hooks
             - ${home}/panel/src/main.jsx:${containerHome}/${repo}/${process}/src/main.jsx
             - ${home}/panel/src/registries:${containerHome}/${repo}/${process}/src/registries
