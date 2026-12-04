@@ -7,7 +7,10 @@ import prepareHeadlessPanelUi from './prepareHeadlessPanelUi.js'
 
 test('headless composition supplies its own bootstrap exports and preserves customization', t => {
     const processPath = fs.mkdtempSync(path.join(os.tmpdir(), 'headlessUiContract'))
-    t.after(() => fs.rmSync(processPath, { force: true, recursive: true }))
+    t.after(() => fs.rmSync(processPath, {
+        force: true,
+        recursive: true,
+    }))
     fs.mkdirSync(path.join(processPath, 'panel'))
     fs.writeFileSync(path.join(processPath, 'panel/error.jsx'), '')
     const volumes = []
@@ -26,6 +29,7 @@ test('headless composition supplies its own bootstrap exports and preserves cust
     for (const component of ['Error', 'ErrorBoundary', 'Loader', 'NoAccess']) {
         assert.match(entry, new RegExp(`    ${component},`))
     }
+    assert.match(entry, /^import \{ Routing \} from 'panel'/m)
     assert.match(entry, /Root: Routing/)
     assert.doesNotMatch(entry, /simplePanel|complexPanel/)
     assert.ok(volumes.some(([source, target]) => source === entryPath && target === '/container/phoneAi/userPanel/src/panelUi.jsx'))
