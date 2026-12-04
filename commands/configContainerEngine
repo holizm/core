@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { errorAndExit } from '../scripts/logger.js'
 import {
     exists,
     getContent,
@@ -10,9 +11,14 @@ import { runOnTerminal } from '../scripts/terminal.js'
 import getContainerEngineConfiguration from '../setupDev/getContainerEngineConfiguration.js'
 
 const configContainerEngine = (mirrorPath, configurationPath, run) => {
-    if (!exists(mirrorPath)) return
+    if (!exists(mirrorPath)) throw new Error(`Container engine mirror file is missing at ${mirrorPath}.`)
 
-    run(`test -f ${mirrorPath} && test ! -L ${mirrorPath} && test -O ${mirrorPath} && test -z "$(find ${mirrorPath} -maxdepth 0 -perm /022 -print)"`)
+    try {
+        run(`test -f ${mirrorPath} && test ! -L ${mirrorPath} && test -O ${mirrorPath} && test -z "$(find ${mirrorPath} -maxdepth 0 -perm /022 -print)"`)
+    }
+    catch {
+        throw new Error(`Mirror file ${mirrorPath} must be a regular file owned by the account running this command, with group and other write permissions disabled. For setup with sudo, the file must be owned by root.`)
+    }
     const configuration = exists(configurationPath) ? getContent(configurationPath) : '{}'
     const updatedConfiguration = getContainerEngineConfiguration(configuration, getLines(mirrorPath))
 
@@ -32,8 +38,13 @@ const configContainerEngine = (mirrorPath, configurationPath, run) => {
 }
 
 if (import.meta.main) {
-    configContainerEngine('/var/tmp/containerEngineMirrors', '/etc/docker/daemon.json',
-        command => runOnTerminal(command, { throwOnError: true }))
+    try {
+        configContainerEngine('/var/tmp/containerEngineMirrors', '/etc/docker/daemon.json',
+            command => runOnTerminal(command, { throwOnError: true }))
+    }
+    catch (e) {
+        errorAndExit(e.message)
+    }
 }
 
 export default configContainerEngine

@@ -29,9 +29,6 @@ test('validates the generated daemon configuration before installing and reloadi
         }
     })
 
-    configContainerEngine(mirrorPath, configurationPath, run)
-    assert.equal(run.mock.callCount(), 0)
-
     writeFile(mirrorPath, ' https://first.example \r\n\r\nhttps://second.example\r\n')
     writeFile(configurationPath, '{"live-restore":true}')
     configContainerEngine(mirrorPath, configurationPath, run)
@@ -41,4 +38,15 @@ test('validates the generated daemon configuration before installing and reloadi
         `rm -f -- ${candidatePath}`,
         'systemctl reload docker',
     ])
+})
+
+test('reports the missing mirror file without running any commands', context => {
+    const directory = mkdtempSync('/tmp/containerEngineMirrorsTests.')
+    context.after(() => rmSync(directory, { recursive: true }))
+    const mirrorPath = `${directory}/mirrors`
+    const run = context.mock.fn()
+
+    const expectedError = { message: `Container engine mirror file is missing at ${mirrorPath}.` }
+    assert.throws(() => configContainerEngine(mirrorPath, `${directory}/configuration`, run), expectedError)
+    assert.equal(run.mock.callCount(), 0)
 })
