@@ -1,11 +1,6 @@
 #!/usr/bin/env node
 
-import {
-    clear,
-    runStreaming,
-} from '../../scripts/terminal.js'
-
-clear()
+import { runStreaming } from '../../scripts/terminal.js'
 
 export default async params => {
     const home = process.env.home

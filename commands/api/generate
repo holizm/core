@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import path from 'node:path'
+import path from 'path'
 import {
     startTimer,
     stopTimer
@@ -45,7 +45,7 @@ const chainedGenerationEnv = {
 startTimer()
 
 if (!search) {
-    runOnTerminal('dropAll', { show: true })
+    runOnTerminal('dropAll --noClear', { show: true })
 
     const {
         process: proc,

@@ -12,7 +12,9 @@ import {
 import run from './run'
 import { clear } from '../../scripts/terminal.js'
 
-clear()
+if (!process.argv.includes('--noClear')) {
+    clear()
+}
 
 startTimer('dropAll')
 
