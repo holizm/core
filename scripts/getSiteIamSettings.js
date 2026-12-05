@@ -15,6 +15,6 @@ export default ({
             if (entry.domain && entry.secret) credentials.set(`${entry.domain}/${entry.realm || ''}`, entry)
         }
     }
-    const settings = { iamClientSecrets: [...credentials.values()] }
+    const settings = { site: { iamClientSecrets: [...credentials.values()] } }
     return settings
 }
