@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+
+import { readMemorySnapshot } from '../scripts/getMemorySnapshot.js'
+import { error } from '../scripts/logger.js'
+
+const formatCapacity = kibibytes => {
+    if (kibibytes >= 1024 ** 2) return `${(kibibytes / 1024 ** 2).toFixed(2)} GiB`
+    if (kibibytes >= 1024) return `${(kibibytes / 1024).toFixed(1)} MiB`
+    return `${kibibytes} KiB`
+}
+
+const printTable = (heading, amountHeading, rows) => {
+    const nameWidth = Math.max(heading.length, ...rows.map(([name]) => name.length))
+    const amountWidth = Math.max(amountHeading.length, ...rows.map(([, amount]) => amount.length))
+    const format = (name, amount) => `| ${name.padEnd(nameWidth)} | ${amount.padStart(amountWidth)} |`
+    console.log(format(heading, amountHeading))
+    console.log(format('-'.repeat(nameWidth), '-'.repeat(amountWidth)))
+    for (const [name, amount] of rows) console.log(format(name, amount))
+}
+
+const args = process.argv.slice(2)
+const usage = 'Usage: ram\nShow Linux RAM and the ten applications with the highest combined resident memory. Shared pages may count for multiple processes.'
+if (args.length) {
+    const help = args.length === 1 && ['--help', '-h'].includes(args[0])
+    if (help) console.log(usage)
+    else error(usage)
+    process.exitCode = help ? 0 : 1
+} else {
+    try {
+        const snapshot = readMemorySnapshot()
+        printTable('System RAM', 'Amount', [
+            ['Total', formatCapacity(snapshot.total)],
+            ['Free (available)', formatCapacity(snapshot.available)],
+            ['Occupied', formatCapacity(snapshot.occupied)],
+        ])
+        console.log('')
+        printTable('Top 10 applications', 'RAM (RSS)', snapshot.applications.map(([name, rss]) => [name, formatCapacity(rss)]))
+    } catch (e) {
+        error(e.message)
+        process.exitCode = 1
+    }
+}
