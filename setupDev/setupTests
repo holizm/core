@@ -5,6 +5,8 @@ sourcePath=$(cd -- "${BASH_SOURCE[0]%/*}" && pwd)/setup
 testDirectory=$(mktemp -d)
 trap 'rm -rf -- "$testDirectory"' EXIT
 cp "${sourcePath%/*}/defaultContainerEngineMirrors" "$testDirectory/defaultContainerEngineMirrors"
+chmod 664 "$testDirectory/defaultContainerEngineMirrors"
+umask 002
 cat > "$testDirectory/installer.sh" <<'SCRIPT'
 setupFailures=0
 sudo() {
@@ -15,12 +17,12 @@ runSetupStep() {
         [[ $2 == install && $3 == 7z && $4 == 7zip ]] || exit 1
     fi
     if [[ $1 == configContainerEngine ]]; then
-        [[ $2 == sudo && $3 == node && $4 == "$homeDir/core/commands/configContainerEngine" ]] || exit 1
+        [[ $2 == "$homeDir/core/commands/configContainerEngine" ]] || exit 1
         [[ -f $setupDev/containerEngineMirrors ]] || exit 1
     fi
     if [[ $1 == createContainerEngineMirrors ]]; then
-        [[ $5 == "$setupDev/defaultContainerEngineMirrors" && $6 == /var/tmp/containerEngineMirrors ]] || exit 1
-        "$2" "$3" "$4" "$5" "$setupDev/containerEngineMirrors"
+        [[ $6 == "$setupDev/defaultContainerEngineMirrors" && $7 == /var/tmp/containerEngineMirrors ]] || exit 1
+        "$2" "$3" "$4" "$5" "$6" "$setupDev/containerEngineMirrors"
     fi
     if [[ $1 == configureGitHub || $1 == compass ]]; then
         [[ $2 == --interactive && $3 == "$setupDev/$1" ]] || exit 1
@@ -40,6 +42,7 @@ mapfile -t steps < "$testDirectory/steps"
 [[ $(rg -c '^archive$' "$testDirectory/steps") == 1 ]]
 [[ $(rg -c '^configContainerEngine$' "$testDirectory/steps") == 1 ]]
 [[ $(cat "$testDirectory/containerEngineMirrors") == https://mirror.gcr.io ]]
+[[ $(stat -c %a "$testDirectory/containerEngineMirrors") == 644 ]]
 printf '%s\n' 'https://developer.example' > "$testDirectory/containerEngineMirrors"
 scripts="$testDirectory" setupDev="$testDirectory" homeDir="$testDirectory" \
     bash "$sourcePath" > "$testDirectory/steps"

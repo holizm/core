@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { spawnSync } from 'child_process'
 import { errorAndExit } from '../scripts/logger.js'
 import {
     exists,
@@ -45,6 +46,11 @@ const configContainerEngine = (mirrorPath, configurationPath, run) => {
 
 if (import.meta.main) {
     try {
+        if (process.getuid() !== 0) {
+            const result = spawnSync('sudo', ['--', 'node', import.meta.filename], { stdio: 'inherit' })
+            if (result.error) throw result.error
+            process.exit(result.status ?? 1)
+        }
         configContainerEngine('/var/tmp/containerEngineMirrors', '/etc/docker/daemon.json',
             command => runOnTerminal(command, { throwOnError: true }))
     }

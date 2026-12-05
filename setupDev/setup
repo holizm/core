@@ -45,9 +45,10 @@ runSetupStep docker "$setupDev/docker"
 runSetupStep platformStartup "$setupDev/platformStartup"
 runSetupStep node "$setupDev/node"
 runSetupStep coreDependencies "$setupDev/coreDependencies"
-runSetupStep createContainerEngineMirrors cp --update=none --no-target-directory \
+runSetupStep createContainerEngineMirrors bash -c \
+    'umask 022; exec cp --update=none --no-target-directory "$1" "$2"' bash \
     "$setupDev/defaultContainerEngineMirrors" /var/tmp/containerEngineMirrors
-runSetupStep configContainerEngine sudo node "$homeDir/core/commands/configContainerEngine"
+runSetupStep configContainerEngine "$homeDir/core/commands/configContainerEngine"
 runSetupStep mongodbMemoryServer "$setupDev/mongodbMemoryServer"
 runSetupStep nginxConfiguration sudo homeDir="$homeDir" node "$setupDev/nginx"
 
