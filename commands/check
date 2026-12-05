@@ -19,17 +19,30 @@ if [[ ${#targets[@]} == 0 ]]; then
     targets+=("$PWD")
 fi
 
+resolvedTargets=()
 for target in "${targets[@]}"; do
     if [[ $target == / ]]; then
         error 'Checking the root is not possible'
         exit 1
     fi
 
-    if [[ ! -e $target ]]; then
-        error 'File does not exist'
-        exit 1
+    if [[ -e $target ]]; then
+        resolvedTargets+=("$target")
+        continue
     fi
+
+    mapfile -d '' -t matches < <(rg --files --null --glob "**/${target#./}" \
+        --glob '!**/{node_modules,vendor,dist,coverage}/**' \
+        --glob '!{AGENTS.md,lock.json,package-lock.json,report}' .)
+    if [[ ${#matches[@]} == 0 ]]; then
+        info "No files matched $target"
+    fi
+    resolvedTargets+=("${matches[@]}")
 done
+targets=("${resolvedTargets[@]}")
+if [[ ${#targets[@]} == 0 ]]; then
+    exit 0
+fi
 
 divide
 if [[ ${#targets[@]} == 1 ]]; then

@@ -1,6 +1,7 @@
 import assert from 'assert/strict'
 import { spawnSync } from 'child_process'
 import {
+    mkdirSync,
     mkdtempSync,
     rmSync,
     writeFileSync,
@@ -8,6 +9,7 @@ import {
 import os from 'os'
 import path from 'path'
 import test from 'node:test'
+import { runOnTerminalAsync } from '../scripts/terminal.js'
 
 test('check clears by default and preserves output when explicitly requested', t => {
     const command = path.join(import.meta.dirname, 'check')
@@ -65,18 +67,35 @@ test('refusing to check the filesystem root returns failure', () => {
     assert.equal(result.status, 1)
 })
 
-test('a missing file prints one concise error and returns failure', t => {
-    const directory = mkdtempSync(path.join(os.tmpdir(), 'checkMissing'))
+test('checks matching source files and succeeds when a search has no matches', async t => {
+    const directory = mkdtempSync(path.join(os.tmpdir(), 'checkSearch'))
     t.after(() => rmSync(directory, {
         force: true,
         recursive: true,
     }))
-    const result = spawnSync('bash', [
-        path.join(import.meta.dirname, 'check'),
-        path.join(directory, 'missing.js'),
-        '--noClear',
-    ], { encoding: 'utf8' })
-    assert.equal(result.status, 1)
-    assert.equal(result.stderr, 'File does not exist\n')
-    assert.equal(result.stdout, '')
+    const locations = [
+        'explicit.js',
+        'first/target.js',
+        'second/target with space.js',
+        'node_modules/example/target.js',
+        'vendor/example/target.js',
+        'nested/AGENTS.md',
+    ]
+    for (const location of locations) {
+        const file = path.join(directory, location)
+        mkdirSync(path.dirname(file), { recursive: true })
+        writeFileSync(file, 'const title = "Title"\n')
+    }
+    const command = `'${import.meta.dirname}/check' --noClear explicit.js 'target*.js' AGENTS.md`
+    const output = await runOnTerminalAsync(`${command}; printf 'exit=%s\\n' "$?"`, { cwd: directory })
+    for (const location of locations.slice(0, 3)) assert.ok(output.includes(path.join(directory, location)))
+    assert.match(output, /Checking 3 paths/)
+    assert.match(output, /No files matched AGENTS\.md/)
+    assert.match(output, /exit=1$/)
+
+    const emptyResult = await runOnTerminalAsync(`'${import.meta.dirname}/check' --noClear 'missingCheckSearchTarget.*'`, {
+        cwd: directory,
+        throwOnError: true,
+    })
+    assert.equal(emptyResult, 'No files matched missingCheckSearchTarget.*')
 })
