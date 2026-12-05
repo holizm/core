@@ -23,9 +23,7 @@ test('a worker reports breaches and resets the status before checking the next f
     const valid = path.join(directory, 'valid.json')
     writeFileSync(invalid, '[] \n')
     writeFileSync(valid, '[]\n')
-    const worker = fork(path.join(import.meta.dirname, 'checkPolicyWorker.js'), [], {
-        stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
-    })
+    const worker = fork(path.join(import.meta.dirname, 'checkPolicyWorker.js'), [], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'] })
     t.after(() => worker.kill())
     const check = file => new Promise(resolve => {
         const receive = message => {
@@ -39,9 +37,11 @@ test('a worker reports breaches and resets the status before checking the next f
     const failure = await check(invalid)
     assert.equal(failure.code, 1, failure.output)
     assert.match(failure.output, /Trimmed Lines/)
+    assert.deepEqual(failure.breaches, [['Trimmed Lines', 1]])
     const success = await check(valid)
     assert.equal(success.code, 0, success.output)
     assert.equal(success.output, '')
+    assert.deepEqual(success.breaches, [])
     const exited = once(worker, 'exit')
     worker.send({ type: 'stop' })
     assert.equal((await exited)[0], 0)

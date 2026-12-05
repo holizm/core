@@ -36,8 +36,9 @@ process.on('message', async message => {
         return
     }
     try {
-        await import(`${policyRunner}?run=${runNumber++}`)
+        const { policyBreaches } = await import(`${policyRunner}?run=${runNumber++}`)
         process.send({
+            breaches: [...(policyBreaches ?? [])],
             code: process.exitCode || 0,
             error,
             output,

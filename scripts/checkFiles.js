@@ -27,6 +27,7 @@ const runFile = (child, file) => new Promise((resolve, reject) => {
         child.off('message', onMessage)
         child.off('exit', onExit)
         const result = {
+            breaches: message.breaches,
             code: message.code,
             error: message.error,
             output: message.output,
@@ -48,6 +49,7 @@ const parallelism = Math.min(availableParallelism(), files.length)
 let next = 0
 let failures = 0
 const fileTimings = []
+const policyBreaches = new Map()
 
 await Promise.all(Array.from({ length: parallelism }, async () => {
     const child = spawn(process.execPath, [workerPath], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] })
@@ -55,6 +57,9 @@ await Promise.all(Array.from({ length: parallelism }, async () => {
         const index = next++
         const result = await runFile(child, files[index])
         fileTimings.push(result.timings)
+        for (const [policy, count] of result.breaches ?? []) {
+            policyBreaches.set(policy, (policyBreaches.get(policy) ?? 0) + count)
+        }
         if (result.output) {
             process.stdout.write(result.output)
         }
@@ -65,4 +70,14 @@ await Promise.all(Array.from({ length: parallelism }, async () => {
 }))
 
 reportPolicyTimings(fileTimings)
+if (policyBreaches.size) {
+    const rows = [...policyBreaches].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    const policyWidth = Math.max('Policy'.length, ...rows.map(([policy]) => policy.length))
+    const countWidth = Math.max('Breaches'.length, String(rows[0][1]).length)
+    console.log(`\n| ${'Policy'.padEnd(policyWidth)} | ${'Breaches'.padStart(countWidth)} |`)
+    console.log(`| ${'-'.repeat(policyWidth)} | ${'-'.repeat(countWidth - 1)}: |`)
+    for (const [policy, count] of rows) {
+        console.log(`| ${policy.padEnd(policyWidth)} | ${String(count).padStart(countWidth)} |`)
+    }
+}
 if (failures) process.exitCode = 1
