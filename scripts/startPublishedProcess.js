@@ -63,7 +63,7 @@ export default async ({
         await runOnServer(domain, `ln -s -f $HOME/${instance?.serverDirectory}/common/privateSettings.json ${processPath}/privateSettings.json`)
         await runOnServer(domain, `ln -s -f $HOME/${instance?.serverDirectory}/common/publicSettings.json ${processPath}/dist/publicSettings.json`)
         await runOnServer(domain, `ln -s -f ${processPath}/settingsOverride.json ${processPath}/dist/settingsOverride.json`)
-        await restart(`PORT=${port} ${pm2} start server/entry.express.js --name ${fullProcessName}`)
+        await restart(`PORT=${port} PROTOCOL_HEADER=x-forwarded-proto HOST_HEADER=x-forwarded-host ${pm2} start server/entry.express.js --name ${fullProcessName} --update-env`)
     }
     if (isApi || isPanel || isSite) {
         const listeningPort = await getPublishedProcessPort({

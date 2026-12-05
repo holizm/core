@@ -33,6 +33,12 @@ for (const kind of ['Api', 'Panel', 'Site']) {
             })
             const starts = calls.filter(command => command.startsWith('cd '))
             assert.equal(starts.length, 1)
+            if (kind === 'Site') {
+                assert.match(starts[0], /PORT=3000 PROTOCOL_HEADER=x-forwarded-proto HOST_HEADER=x-forwarded-host /)
+                assert.match(starts[0], /entry\.express\.js --name exampleSite --update-env/)
+            } else {
+                assert.doesNotMatch(starts[0], /PROTOCOL_HEADER|HOST_HEADER/)
+            }
             assert.match(starts[0], /&& .* start .* && \/usr\/bin\/pm2 save$/)
         } finally {
             delete globalThis.mockRunOnServer
