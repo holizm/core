@@ -33,7 +33,7 @@ mock.module('../scripts/logger.js', { namedExports: {
 for (const [file, value] of [
     ['build', async options => {
         builds.push(options)
-        if (failBuild) throw new Error('[MISSING_EXPORT] MethodHeaders')
+        if (failBuild) throw new Error('[missingExport] MethodHeaders')
         return params
     }],
     ['extract', () => params],
@@ -96,7 +96,7 @@ test('installation failure preserves recovery and build failure reports diagnost
     assert.equal(calls.includes('rm -rf /tmp/example/api'), false)
     calls.length = 0
     failBuild = true
-    await assert.rejects(import('./publish?failedBuild'), /\[MISSING_EXPORT\] MethodHeaders/)
+    await assert.rejects(import('./publish?failedBuild'), /\[missingExport\] MethodHeaders/)
     assert.equal(calls.length, 0)
     if (previousBuildSetting === undefined) delete process.env.publishWithoutBuild
     else process.env.publishWithoutBuild = previousBuildSetting
