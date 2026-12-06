@@ -7,7 +7,11 @@ import reportPolicyTimings from './reportPolicyTimings.js'
 const workerPath = path.resolve(import.meta.dirname, 'checkPolicyWorker.js')
 
 const findFiles = target => new Promise((resolve, reject) => {
-    const finder = spawn('find', ['-H', target, '-mindepth', '1', '-type', 'f', '-not', '-name', '.git', '-not', '-path', '*/.git/*', '-print0'])
+    const prune = ['.git']
+    if (policy) prune.push('node_modules', 'vendor', 'dist', 'coverage')
+    const excluded = prune.flatMap((name, index) => [...(index ? ['-o'] : []), '-name', name])
+    if (policy && target === process.env.HOME) excluded.push('-o', '-path', `${target}/.*`)
+    const finder = spawn('find', ['-H', target, '-mindepth', '1', '(', ...excluded, ')', '-prune', '-o', '-type', 'f', '-print0'])
     const chunks = []
     finder.stdout.on('data', chunk => chunks.push(chunk))
     finder.stderr.on('data', chunk => process.stderr.write(chunk))
@@ -38,10 +42,14 @@ const runFile = (child, file) => new Promise((resolve, reject) => {
     const onExit = code => reject(new Error(`Policy worker exited with ${code} while checking ${file}`))
     child.on('message', onMessage)
     child.once('exit', onExit)
-    child.send({ file })
+    child.send({
+        file,
+        policy,
+    })
 })
 
 const args = process.argv.slice(2)
+const policy = args.at(-1)?.startsWith('--policy=') ? args.pop().slice('--policy='.length) : undefined
 const targets = (args.length ? args : [process.cwd()]).map(target => path.resolve(target))
 const targetFiles = await Promise.all(targets.map(target => statSync(target).isFile() ? [target] : findFiles(target)))
 const files = [...new Set(targetFiles.flat())]

@@ -19,6 +19,20 @@ if [[ ${#targets[@]} == 0 ]]; then
     targets+=("$PWD")
 fi
 
+policy=
+policyName=
+policyArgs=()
+if [[ ${#targets[@]} == 2 && -d ${targets[0]} && ${targets[0]} != / ]]; then
+    if ! policy=$(node "$HOME/policies/resolveCheckPolicy.js" "${targets[1]}"); then
+        exit 1
+    fi
+    if [[ -n $policy ]]; then
+        policyName=${targets[1]}
+        targets=("${targets[0]}")
+        policyArgs=("--policy=$policy")
+    fi
+fi
+
 resolvedTargets=()
 for target in "${targets[@]}"; do
     if [[ $target == / ]]; then
@@ -46,13 +60,13 @@ fi
 
 divide
 if [[ ${#targets[@]} == 1 ]]; then
-    info "Checking ${targets[0]} ..."
+    info "Checking ${targets[0]}${policyName:+ for $policyName} ..."
 else
     info "Checking ${#targets[@]} paths ..."
 fi
 divide
 
-node "$HOME/core/scripts/checkFiles.js" "${targets[@]}"
+node "$HOME/core/scripts/checkFiles.js" "${targets[@]}" "${policyArgs[@]}"
 checkStatus=$?
 
 # findRepos $target |
