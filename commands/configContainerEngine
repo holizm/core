@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { spawnSync } from 'child_process'
 import { errorAndExit } from '../scripts/logger.js'
 import {
     exists,
@@ -8,8 +7,13 @@ import {
     getLines,
     writeFile,
 } from '../scripts/os.js'
-import { runOnTerminal } from '../scripts/terminal.js'
+import {
+    runOnTerminal,
+    runStreaming,
+} from '../scripts/terminal.js'
 import getContainerEngineConfiguration from '../setupDev/getContainerEngineConfiguration.js'
+
+const quote = value => `'${value.replaceAll(`'`, `'\\''`)}'`
 
 const configContainerEngine = (mirrorPath, configurationPath, run) => {
     if (!exists(mirrorPath)) throw new Error(`Container engine mirror file is missing at ${mirrorPath}.`)
@@ -17,15 +21,19 @@ const configContainerEngine = (mirrorPath, configurationPath, run) => {
     const currentUid = process.getuid()
     const sudoUid = process.env.SUDO_UID
     const acceptedOwner = currentUid === 0 && /^[0-9]+$/.test(sudoUid)
-        ? `\\( -uid ${currentUid} -o -uid ${sudoUid} \\)`
-        : `-uid ${currentUid}`
-    const owner = run(`find ${mirrorPath} -maxdepth 0 -type f ${acceptedOwner} ! -perm /022 -printf '%U'`)
+        ?
+        `\\( -uid ${currentUid} -o -uid ${sudoUid} \\)`
+        :
+        `-uid ${currentUid}`
+    const owner = run(`find ${quote(mirrorPath)} -maxdepth 0 -type f ${acceptedOwner} ! -perm /022 -printf '%U'`)
     if (!owner) {
         throw new Error(`Mirror file ${mirrorPath} must be a regular file owned by the account running this command or the user who invoked sudo, with group and other write permissions disabled.`)
     }
     const mirrors = owner === String(currentUid)
-        ? getLines(mirrorPath)
-        : run(`sudo -u '#${owner}' -- cat -- ${mirrorPath}`).split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+        ?
+        getLines(mirrorPath)
+        :
+        run(`sudo -u '#${owner}' -- cat -- ${quote(mirrorPath)}`).split(/\r?\n/).map(line => line.trim()).filter(Boolean)
     const configuration = exists(configurationPath) ? getContent(configurationPath) : '{}'
     const updatedConfiguration = getContainerEngineConfiguration(configuration, mirrors)
 
@@ -47,12 +55,18 @@ const configContainerEngine = (mirrorPath, configurationPath, run) => {
 if (import.meta.main) {
     try {
         if (process.getuid() !== 0) {
-            const result = spawnSync('sudo', ['--', 'node', import.meta.filename], { stdio: 'inherit' })
-            if (result.error) throw result.error
-            process.exit(result.status ?? 1)
+            await runStreaming(`sudo -- node ${quote(import.meta.filename)}`)
         }
-        configContainerEngine('/var/tmp/containerEngineMirrors', '/etc/docker/daemon.json',
-            command => runOnTerminal(command, { throwOnError: true }))
+        else {
+            const customMirrorPath = '/var/tmp/containerEngineMirrors'
+            const mirrorPath = exists(customMirrorPath)
+                ?
+                customMirrorPath
+                :
+                `${import.meta.dirname}/../setupDev/defaultContainerEngineMirrors`
+            configContainerEngine(mirrorPath, '/etc/docker/daemon.json',
+                command => runOnTerminal(command, { throwOnError: true }))
+        }
     }
     catch (e) {
         errorAndExit(e.message)
