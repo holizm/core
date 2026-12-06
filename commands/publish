@@ -41,7 +41,7 @@ const params =
         await build({
             isCiCd: false,
             localBuild: true,
-        })
+        }).catch(e => errorAndExit(e.message || e))
 
 const {
     isPanel,

@@ -7,6 +7,7 @@ import {
 const calls = []
 const transfers = []
 const builds = []
+let failBuild = false
 let failInstall = false
 const params = {
     isApi: true,
@@ -32,6 +33,7 @@ mock.module('../scripts/logger.js', { namedExports: {
 for (const [file, value] of [
     ['build', async options => {
         builds.push(options)
+        if (failBuild) throw new Error('[MISSING_EXPORT] MethodHeaders')
         return params
     }],
     ['extract', () => params],
@@ -52,9 +54,7 @@ mock.module('../scripts/runOnServer.js', {
         if (failInstall && command.includes('/commands/installPackages')) throw new Error('installation failed')
     },
 })
-mock.module('../scripts/startPublishedProcess.js', {
-    defaultExport: async () => calls.push('restart'),
-})
+mock.module('../scripts/startPublishedProcess.js', { defaultExport: async () => calls.push('restart') })
 
 test('API publish restores modules in the installation request before restarting', async () => {
     await import('./publish?successfulInstall')
@@ -88,12 +88,16 @@ test('a fresh API build also publishes code without transferring runtime setting
     assert.equal(calls.some(command => command.includes('updateIamSettings')), false)
 })
 
-test('failed publication preserves the recovery archive and does not restart', async () => {
+test('installation failure preserves recovery and build failure reports diagnostics before server work', async () => {
     calls.length = 0
     failInstall = true
     await assert.rejects(import('./publish?failedInstall'), /installation failed/)
     assert.equal(calls.includes('restart'), false)
     assert.equal(calls.includes('rm -rf /tmp/example/api'), false)
+    calls.length = 0
+    failBuild = true
+    await assert.rejects(import('./publish?failedBuild'), /\[MISSING_EXPORT\] MethodHeaders/)
+    assert.equal(calls.length, 0)
     if (previousBuildSetting === undefined) delete process.env.publishWithoutBuild
     else process.env.publishWithoutBuild = previousBuildSetting
 })

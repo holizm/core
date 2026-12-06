@@ -3,7 +3,6 @@
 import {
     exec,
     execSync,
-    spawn,
 } from 'child_process'
 import { promisify } from 'util'
 import {
@@ -22,10 +21,10 @@ export const runOnTerminal = (command, params) => {
         errorAndExit(`Command is empty`, getStack())
     }
     const {
-        hideErrors = false,
-        show = false,
-        splitLines = false,
-        throwOnError = false,
+        hideErrors,
+        show,
+        splitLines,
+        throwOnError,
     } = params || {}
     const trimmed = command.trim()
     const startedAt = process.hrtime.bigint()
@@ -55,14 +54,8 @@ export const runOnTerminal = (command, params) => {
             stderr = e.stderr.toString()
         }
 
-        if (show) {
-            if (stdout) {
-                process.stdout.write(stdout)
-            }
-            if (stderr && !hideErrors) {
-                process.stderr.write(stderr)
-            }
-        }
+        if (show && stdout) process.stdout.write(stdout)
+        if (show && stderr && !hideErrors) process.stderr.write(stderr)
 
         const msg = (stderr || e.message || String(e)).trim()
         if (!hideErrors && show) {
@@ -83,14 +76,14 @@ export const runOnTerminal = (command, params) => {
     return result
 }
 
-export const runOnTerminalAsync = async (command, opts = {}) => {
+export const runOnTerminalAsync = async (command, opts) => {
     const {
-        cwd = process.cwd(),
-        env = process.env,
-        maxBuffer = 1024 * 1024 * 20,
-        throwOnError = false,
+        cwd,
+        env,
+        maxBuffer,
+        throwOnError,
         timeoutMs,
-    } = opts
+    } = opts || {}
 
     const trimmed = command.trim()
     const startedAt = process.hrtime.bigint()
@@ -100,9 +93,9 @@ export const runOnTerminalAsync = async (command, opts = {}) => {
             stderr,
             stdout,
         } = await execAsync(trimmed, {
-            cwd,
-            env,
-            maxBuffer,
+            cwd: cwd ?? process.cwd(),
+            env: env ?? process.env,
+            maxBuffer: maxBuffer ?? 1024 * 1024 * 20,
             shell: true,
             timeout: timeoutMs,
         })
@@ -120,23 +113,4 @@ export const runOnTerminalAsync = async (command, opts = {}) => {
     }
 }
 
-export const runStreaming = (command, params = {}) => new Promise((resolve, reject) => {
-    const {
-        cwd = process.cwd(),
-        env = process.env,
-    } = params
-    const child = spawn(command.trim(), {
-        cwd,
-        env,
-        shell: true,
-        stdio: 'inherit',
-    })
-    child.on('error', reject)
-    child.on('close', code =>
-        code === 0
-        ?
-        resolve()
-        :
-        reject(new Error(`exit ${code}`))
-    )
-})
+export { default as runStreaming } from './runStreaming.js'
