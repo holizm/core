@@ -1,10 +1,7 @@
-import getRealmPhoneCode from './getRealmPhoneCode.js'
-import provisionRealmPhoneCode from './provisionRealmPhoneCode.js'
 import realmMapper from './realmMapper.js'
 import { getRealmClients } from './realmConfiguration.js'
 
 export default async (request, configuration) => {
-    const phoneCode = getRealmPhoneCode(configuration)
     const configuredRealmPath = `realms/${encodeURIComponent(configuration.realm)}`
     let realm = await request('GET', configuredRealmPath, undefined, true)
     if (!realm) {
@@ -75,7 +72,6 @@ export default async (request, configuration) => {
     const adminCredential = await request('GET', `${realmPath}/clients/${adminClient.id}/client-secret`)
     const siteCredential = await request('GET', `${realmPath}/clients/${siteClient.id}/client-secret`)
     if (!adminCredential?.value || !siteCredential?.value) throw new Error('A required client has no secret')
-    if (phoneCode) await provisionRealmPhoneCode(request, realmPath, siteClient, phoneCode)
     const credentials = {
         adminApi: adminCredential.value,
         site: siteCredential.value,
