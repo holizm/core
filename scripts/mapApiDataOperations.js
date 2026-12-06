@@ -23,6 +23,7 @@ export default params => {
         [`${home}/migration/environment.js`, `${containerHome}/migration/environment.js`],
         [`${home}/migration/migrators`, `${containerHome}/migration/migrators`],
         [`${home}/migration/process.js`, `${containerHome}/migration/process.js`],
+        [`${home}/query/insertTranslations.js`, `${containerHome}/query/insertTranslations.js`],
         [`${home}/query/partDropper.js`, `${containerHome}/query/partDropper.js`],
         [`${home}/query/process.js`, `${containerHome}/query/process.js`],
         [`${home}/toMongo/importers`, `${containerHome}/toMongo/importers`],

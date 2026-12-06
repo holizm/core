@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+
+import { join } from 'path'
+import { errorAndExit } from '../../scripts/logger.js'
+import { runStreaming } from '../../scripts/terminal.js'
+
+const {
+    apiProcess,
+    apiProcessPath,
+    environment,
+    home,
+} = process.env
+
+if (environment !== 'development' || apiProcess !== 'adminApi' || !apiProcessPath || !home) {
+    errorAndExit('Run insertTranslations inside a development adminApi container.')
+}
+
+process.env.pm_exec_path = join(apiProcessPath, 'process.js')
+
+try {
+    await runStreaming('node --preserve-symlinks ./insertTranslations.js', { cwd: join(home, 'query') })
+}
+catch (e) {
+    errorAndExit(e.message)
+}
