@@ -22,13 +22,23 @@ fi
 policy=
 policyName=
 policyArgs=()
-if [[ ${#targets[@]} == 2 && -d ${targets[0]} && ${targets[0]} != / ]]; then
-    if ! policy=$(node "$HOME/policies/resolveCheckPolicy.js" "${targets[1]}"); then
+policyCandidate=
+policyDirectory=
+if [[ ${#targets[@]} == 1 && ! -e ${targets[0]} ]]; then
+    policyCandidate=${targets[0]}
+    policyDirectory=$PWD
+elif [[ ${#targets[@]} == 2 && -d ${targets[0]} && ${targets[0]} != / ]]; then
+    policyCandidate=${targets[1]}
+    policyDirectory=${targets[0]}
+fi
+
+if [[ -n $policyCandidate ]]; then
+    if ! policy=$(node "$HOME/policies/resolveCheckPolicy.js" "$policyCandidate"); then
         exit 1
     fi
     if [[ -n $policy ]]; then
-        policyName=${targets[1]}
-        targets=("${targets[0]}")
+        policyName=$policyCandidate
+        targets=("$policyDirectory")
         policyArgs=("--policy=$policy")
     fi
 fi
