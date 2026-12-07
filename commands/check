@@ -11,7 +11,8 @@ for argument; do
 done
 
 if [[ $noClear == false ]]; then
-    clear
+    . "$HOME/core/scripts/clearKeepingLastCommand.sh"
+    clearKeepingLastCommand "${0##*/}" "${targets[@]}"
 fi
 . $HOME/core/scripts/logger.sh
 

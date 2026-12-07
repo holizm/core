@@ -11,7 +11,7 @@ import path from 'path'
 import test from 'node:test'
 import { runOnTerminalAsync } from '../scripts/terminal.js'
 
-test('check clears by default and preserves output when explicitly requested', t => {
+test('check leaves redirected output free of terminal clearing and the command line', t => {
     const command = path.join(import.meta.dirname, 'check')
     const directory = mkdtempSync(path.join(os.tmpdir(), 'checkCommand'))
     t.after(() => rmSync(directory, {
@@ -22,9 +22,8 @@ test('check clears by default and preserves output when explicitly requested', t
     const secondTarget = path.join(directory, 'another file.js')
     writeFileSync(target, '')
     writeFileSync(secondTarget, '')
-    const script = `clear() { printf 'terminalCleared\\n'; }
-node() { shift; printf 'checked:%s\\n' "$@"; }
-export -f clear node
+    const script = `node() { shift; printf 'checked:%s\\n' "$@"; }
+export -f node
 bash "$@"`
     for (const flags of [[], ['--noClear']]) {
         const result = spawnSync('bash', [
@@ -37,7 +36,8 @@ bash "$@"`
             ...flags,
         ], { encoding: 'utf8' })
         assert.equal(result.status, 0, result.stderr)
-        assert.equal(result.stdout.includes('terminalCleared\n'), flags.length === 0)
+        assert.ok(!result.stdout.includes('\u001b[2J'))
+        assert.ok(!result.stdout.includes('$ check'))
         assert.ok(result.stdout.includes(`checked:${target}\n`))
         assert.ok(result.stdout.includes(`checked:${secondTarget}\n`))
     }
