@@ -28,7 +28,7 @@ test('command and transfer connections share configured keep-alive settings', as
         env: fixture.env,
         throwOnError: true,
     })
-    const connection = ['-A', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=12', '-p', '22', 'dev@localhost']
+    const connection = ['-A', '-o', 'ConnectionAttempts=3', '-o', 'ConnectTimeout=15', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=12', '-p', '22', 'dev@localhost']
     assert.deepEqual((await invoke("'printf value'")).split('\n'), [...connection, 'printf value'])
     assert.deepEqual((await invoke('--transport fixture rsync --server')).split('\n'), [...connection, 'rsync', '--server'])
     fixture.env.serverAliveCountMax = '20'

@@ -5,9 +5,9 @@ import {
     getContent,
     writeFile,
 } from '../scripts/os.js'
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const homeDir = process.env.HOME
 const sourcePath = `${homeDir}/core/agentConfig`

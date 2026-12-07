@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-clear
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 if [[ ! -d $home/$repo/$process/node_modules ]] || [[ ! -f $home/$repo/$process/package-lock.json ]]; then
     cd $home/$repo/$process
     installPackages

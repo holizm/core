@@ -10,10 +10,10 @@ import {
     stopTimer,
 } from '../../scripts/timer.js'
 import run from './run'
-import { clear } from '../../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../../scripts/terminal.js'
 
 if (!process.argv.includes('--noClear')) {
-    clear()
+    clearKeepingLastCommand()
 }
 
 startTimer('dropAll')

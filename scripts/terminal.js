@@ -14,7 +14,7 @@ import { recordTiming } from './timing.js'
 
 const execAsync = promisify(exec)
 
-export const clear = () => process.stdout.write('\x1Bc')
+export { default as clearKeepingLastCommand } from './clearKeepingLastCommand.js'
 
 export const runOnTerminal = (command, params) => {
     if (!command) {

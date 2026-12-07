@@ -12,11 +12,11 @@ import {
     writeFile,
 } from '../scripts/os.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runStreaming,
 } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const files = await getLineCountFiles(findRepos())
 

@@ -5,7 +5,7 @@ import {
     info,
 } from '../../scripts/logger.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
     runStreaming,
 } from '../../scripts/terminal.js'
@@ -18,7 +18,7 @@ const {
 
 const main = async () => {
     await runStreaming(`bash -c 'for attempt in {1..300}; do [ -f /tmp/panelReady ] && exit 0; if [ -f /tmp/panelInitializationFailed ]; then echo "Run installPackages to repair dependencies, then start again."; exit 1; fi; sleep 1; done; exit 1'`)
-    clear()
+    clearKeepingLastCommand()
     divide()
     info('Starting...')
     process.chdir(`${home}/${repo}/${proc}`)

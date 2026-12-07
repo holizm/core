@@ -12,9 +12,9 @@ import {
     warning,
 } from "../scripts/logger.js"
 import findRepos from '../scripts/findRepos.js'
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const execPromise = promisify(exec)
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout })

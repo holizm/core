@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-clear
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 find ~ -mindepth 2 -maxdepth 2 -type d -name .git |
 sort |
 xargs -P 8 -I {} bash -c '

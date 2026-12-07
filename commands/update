@@ -5,7 +5,8 @@ echo
 homeDir=$(getent passwd "${SUDO_USER:-$USER}" | cut -d: -f6)
 . "$homeDir/core/scripts/logger.sh"
 
-clear
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 
 if ! sudo apt update -o APT::Update::Error-Mode=any; then
     warning 'Some repositories could not refresh. Continuing with available package indexes.'

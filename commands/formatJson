@@ -9,9 +9,9 @@ import {
     error,
     info,
 } from '../scripts/logger.js'
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const sortValue = value => {
     if (Array.isArray(value)) {

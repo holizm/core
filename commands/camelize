@@ -3,12 +3,12 @@
 import fs from 'fs'
 import path from 'path'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 import camelize from '../scripts/camelize.js'
 
-clear()
+clearKeepingLastCommand()
 
 const list = runOnTerminal('find . -name .git -prune -o -print')
     .split('\n')

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-clear
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 latestVersion=$(npm view @openai/codex version) || exit "$?"
 [[ -n "$latestVersion" ]] || exit 1
 installedVersion=$(codex --version 2>/dev/null) || installedVersion=''

@@ -1,4 +1,7 @@
-clear
+#!/usr/bin/env bash
+
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 
 echo 'username: FaMHJGecNag5DKryCH9d'
 echo 'password: IC1joYMLZTT0fQMJ5qcz'

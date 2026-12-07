@@ -13,9 +13,9 @@ import {
 } from '../../scripts/os.js'
 import run from './run'
 import { parseParts } from '../../scripts/parseParts.js'
-import { clear } from '../../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const {
     apiRepo,

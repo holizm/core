@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 import findChangedGithubRepos from '../scripts/findChangedGithubRepos.js'
@@ -23,7 +23,7 @@ import {
     warning,
 } from '../scripts/logger.js'
 
-clear()
+clearKeepingLastCommand()
 // import configVsCode from '../scripts/configVsCode.js'
 // import adHoc from '../scripts/adHoc.js'
 

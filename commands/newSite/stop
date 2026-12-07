@@ -5,11 +5,11 @@ import {
     info,
 } from '../../scripts/logger.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const {
     process: proc,

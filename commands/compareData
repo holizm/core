@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 import run from './api/run'
 
-clear()
+clearKeepingLastCommand()
 
 await run({
     app: 'migration',

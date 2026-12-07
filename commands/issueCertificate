@@ -9,9 +9,9 @@ import {
 import {
     checkArvanConnection,
 } from '../scripts/arvanDns.js'
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const [domain, ...sanDomains] = process.argv.slice(2)
 

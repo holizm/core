@@ -8,7 +8,7 @@ import {
 import { test } from 'node:test'
 import { runOnTerminalAsync } from '../../scripts/terminal.js'
 
-test('database cleanup clears only when requested by the standalone command', async t => {
+test('database cleanup preserves captured output with and without --noClear', async t => {
     const directory = mkdtempSync('/tmp/dropAll')
     t.after(() => rmSync(directory, {
         force: true,
@@ -26,8 +26,7 @@ test('database cleanup clears only when requested by the standalone command', as
     }
     const standalone = await runOnTerminalAsync('./dropAll', options)
     const nested = await runOnTerminalAsync('./dropAll --noClear', options)
-    assert.ok(standalone.startsWith('\x1Bc'))
-    assert.equal(standalone.slice(2).trim(), nested)
+    assert.equal(standalone, nested)
     assert.ok(!nested.includes('\x1Bc'))
     assert.match(nested, /command=dropParts/)
 })

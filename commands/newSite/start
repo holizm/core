@@ -6,7 +6,7 @@ import {
 } from '../../scripts/logger.js'
 import isFile from '../../scripts/isFile.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
     runStreaming,
 } from '../../scripts/terminal.js'
@@ -18,7 +18,7 @@ const {
 } = process.env
 
 const main = async () => {
-    clear()
+    clearKeepingLastCommand()
     runOnTerminal('stop')
 
     divide()

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 import {
@@ -13,7 +13,7 @@ import {
     info,
 } from '../scripts/logger.js'
 
-clear()
+clearKeepingLastCommand()
 
 const command = 'find ~ -type f -name "*.json" -path "*/localization/*" | sort'
 

@@ -2,7 +2,7 @@
 
 import dnsProviders from '../scripts/dnsProviders.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 import {
@@ -11,7 +11,7 @@ import {
     success,
 } from '../scripts/logger.js'
 
-clear()
+clearKeepingLastCommand()
 
 const getDnsResolver = () =>
     runOnTerminal(

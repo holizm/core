@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 import {
     divide,
     info,
 } from '../scripts/logger.js'
 import build from '../scripts/build.js'
 
-clear()
+clearKeepingLastCommand()
 
 divide()
 info('holism build')

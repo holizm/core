@@ -13,7 +13,7 @@ import {
     warning,
 } from '../../scripts/logger.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
     runStreaming,
 } from '../../scripts/terminal.js'
@@ -31,7 +31,7 @@ const isDirectExecution =
 const isChainedGeneration = process.env.isChainedGeneration === 'true'
 
 if (isDirectExecution && !isChainedGeneration) {
-    clear()
+    clearKeepingLastCommand()
 }
 
 const args = process.argv.slice(2)

@@ -11,11 +11,11 @@ import {
     warning,
 } from '../scripts/logger.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const home = process.env.HOME || '/home/dev'
 const scopes = ['common', 'api', 'panel', 'site']

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import {
-    clear,
+    clearKeepingLastCommand,
     runStreaming,
 } from '../../scripts/terminal.js'
 import findDifferentParts from './findDifferentParts.js'
@@ -14,7 +14,7 @@ const search = process.argv[2] || ''
 const developmentPath = `/tmp/${apiRepo}/migration/development`
 const productionPath = `/tmp/${apiRepo}/migration/production`
 
-clear()
+clearKeepingLastCommand()
 await runStreaming(['compare', search].filter(Boolean).join(' '))
 await run({
     app: 'migration',

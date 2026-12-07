@@ -4,7 +4,7 @@ import fs from 'fs/promises'
 import { availableParallelism } from 'os'
 import path from 'path'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminalAsync,
 } from '../scripts/terminal.js'
 import {
@@ -17,7 +17,7 @@ import {
 
 import setVcsIgnore from '../scripts/setVcsIgnore.js'
 
-clear()
+clearKeepingLastCommand()
 
 const defaultOrg = 'holizm'
 const baseDir = process.env.HOME

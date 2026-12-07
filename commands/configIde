@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 import configureIdeLayout from '../scripts/configureIdeLayout.js'
@@ -11,7 +11,7 @@ import {
     writeFile,
 } from '../scripts/os.js'
 
-clear()
+clearKeepingLastCommand()
 
 const homeDir = process.env.HOME
 const ideDir = `${homeDir}/.config/Code/User`

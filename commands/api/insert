@@ -2,7 +2,7 @@
 
 import isFile from '../../scripts/isFile.js'
 import {
-    clear,
+    clearKeepingLastCommand,
 } from '../../scripts/terminal.js'
 import findSeedFiles from './findSeedFiles.js'
 import run from './run'
@@ -12,7 +12,7 @@ const {
     home,
 } = process.env
 
-clear()
+clearKeepingLastCommand()
 
 const files = findSeedFiles(process.cwd(), home)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
 } from '../scripts/terminal.js'
 import { getContent } from '../scripts/os.js'
@@ -11,7 +11,7 @@ import {
     warning,
 } from '../scripts/logger.js'
 
-clear()
+clearKeepingLastCommand()
 
 const findCmd = `find . -type f -name en.json -path '*/localization/*' ! -path '*/node_modules/*'`
 const files = runOnTerminal(findCmd).split('\n')

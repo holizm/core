@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import {
-    clear,
+    clearKeepingLastCommand,
     runStreaming,
 } from '../scripts/terminal.js'
 import {
@@ -25,7 +25,7 @@ import validatePublishArtifact from '../scripts/validatePublishArtifact.js'
 
 const providedDomain = process.argv[2]
 
-clear()
+clearKeepingLastCommand()
 
 divide()
 info('holism publish')

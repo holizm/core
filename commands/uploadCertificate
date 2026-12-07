@@ -8,11 +8,11 @@ import {
 } from '../scripts/logger.js'
 import runOnServer from '../scripts/runOnServer.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runStreaming,
 } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const domain = process.argv[2]
 

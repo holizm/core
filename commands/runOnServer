@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 if [[ -t 1 ]]; then
-    clear
+    . "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+    clearKeepingLastCommand "${0##*/}"
 fi
 . $HOME/core/scripts/logger.sh
 

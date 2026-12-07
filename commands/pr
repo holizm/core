@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 import { execSync } from "node:child_process"
 // import open from "open"

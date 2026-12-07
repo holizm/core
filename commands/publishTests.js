@@ -22,7 +22,7 @@ const previousBuildSetting = process.env.publishWithoutBuild
 process.env.publishWithoutBuild = 'true'
 const empty = () => {}
 mock.module('../scripts/terminal.js', { namedExports: {
-    clear: empty,
+    clearKeepingLastCommand: empty,
     runStreaming: async command => { transfers.push(command) },
 } })
 mock.module('../scripts/logger.js', { namedExports: {

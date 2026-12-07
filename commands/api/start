@@ -5,7 +5,7 @@ import {
     info,
 } from '../../scripts/logger.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runOnTerminal,
     runStreaming,
 } from '../../scripts/terminal.js'
@@ -18,7 +18,7 @@ const {
 } = process.env
 
 const main = async () => {
-    clear()
+    clearKeepingLastCommand()
     divide()
     info('Starting...')
     process.chdir(`${home}/${repo}/${proc}`)

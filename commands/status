@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import status from '../scripts/status.js'
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 await status([process.argv[2] || ''])

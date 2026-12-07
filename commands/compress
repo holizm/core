@@ -1,4 +1,7 @@
-clear
+#!/usr/bin/env bash
+
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 
 (
     cd "${1:-$PWD}" &&

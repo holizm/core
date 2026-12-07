@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 import { errorAndExit } from '../scripts/logger.js'
-import { clear } from '../scripts/terminal.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 import run from './api/run'
 
-clear()
+clearKeepingLastCommand()
 
 const tenant = process.argv[2]
 if (!tenant) {

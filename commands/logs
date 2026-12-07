@@ -3,11 +3,11 @@
 import extract from '../scripts/extract.js'
 import { info } from '../scripts/logger.js'
 import {
-    clear,
+    clearKeepingLastCommand,
     runStreaming,
 } from '../scripts/terminal.js'
 
-clear()
+clearKeepingLastCommand()
 
 const isNumeric = value => /^\d+$/.test(String(value))
 

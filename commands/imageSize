@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 
-clear
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/clearKeepingLastCommand.sh"
+clearKeepingLastCommand "${0##*/}"
 docker manifest inspect ghcr.io/holismprojects/jzp/adminapi:latest \
 | jq -r '"Size: " + (([.layers[].size] | add / 1024 / 1024 | round)|tostring) + " MB"'

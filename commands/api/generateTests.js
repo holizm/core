@@ -8,7 +8,7 @@ import {
 import { test } from 'node:test'
 import { runOnTerminalAsync } from '../../scripts/terminal.js'
 
-test('generation clears once and preserves the logs from every part', async t => {
+test('generation preserves captured logs from every part', async t => {
     const directory = mkdtempSync('/tmp/generation')
     t.after(() => rmSync(directory, {
         force: true,
@@ -38,8 +38,7 @@ test('generation clears once and preserves the logs from every part', async t =>
     const full = await runOnTerminalAsync('generate', options)
     const filtered = await runOnTerminalAsync('generate test', options)
     for (const output of [full, filtered]) {
-        assert.ok(output.startsWith('\x1Bc'))
-        assert.equal(output.split('\x1Bc').length, 2)
+        assert.ok(!output.includes('\x1Bc'))
         assert.match(output, /part=testAlpha/)
         assert.match(output, /part=testBeta/)
         assert.match(output, /Generation finished; done 2/)

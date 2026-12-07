@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 if [[ -t 1 && -n ${TERM:-} ]]; then
-    clear
+    . "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../../scripts/clearKeepingLastCommand.sh"
+    clearKeepingLastCommand "${0##*/}"
 fi
 base=$home/$repo/$process
 path=$base/public/settingsOverride.json
