@@ -11,7 +11,9 @@ import {
     success,
 } from '../scripts/logger.js'
 
-clearKeepingLastCommand()
+const displayArguments = process.argv.slice(2, 3)
+const [arg] = displayArguments
+clearKeepingLastCommand(...displayArguments)
 
 const getDnsResolver = () =>
     runOnTerminal(
@@ -192,8 +194,6 @@ const switchDns = () => {
 
     applyDns(nextKey || Object.keys(dnsProviders)[0])
 }
-
-const [arg] = process.argv.slice(2)
 
 if (!arg) {
     showCurrentDns()
