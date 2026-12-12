@@ -9,6 +9,7 @@ import {
 } from '../scripts/terminal.js'
 import findChangedGithubRepos from '../scripts/findChangedGithubRepos.js'
 import findRepos from '../scripts/findRepos.js'
+import setVcsIgnore from '../scripts/setVcsIgnore.js'
 import {
     initializeTimings,
     measure,
@@ -142,6 +143,7 @@ divide()
 runOnTerminal('configIde')
 runOnTerminal('configAi')
 runOnTerminal('configAgent')
+for (const repo of repos) await setVcsIgnore(repo)
 runOnTerminal('enforce', { throwOnError: true })
 writeTimings('/tmp/pullReport.md')
 // await Promise.resolve(adHoc())
