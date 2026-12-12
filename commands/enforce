@@ -3,4 +3,8 @@ import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
 clearKeepingLastCommand()
 
-await import(`${process.env.HOME}/policies/enforce.js`)
+const policies = `${process.env.HOME}/policies`
+const { repositoryAgentInstructions } = await import(`${policies}/generateRepositoryFiles.js`)
+if (!repositoryAgentInstructions) throw new Error('Update policies before generating repository agent instructions.')
+
+await import(`${policies}/enforce.js`)
