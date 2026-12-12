@@ -37,22 +37,13 @@ const runStop = async (params, containerNames) => {
         Object.assign(process.env, {
             dockerCallsPath,
             dockerContainersPath,
-            dockerImages: [
-                'mongo:9.0.2',
-                'mongo:latest',
-                'maven:3.9.9-eclipse-temurin-21',
-                'maven:latest',
-                'registry.example:5000/app:v2',
-                'app:2',
-                'app:stable',
-                '<none>:<none>',
-            ].join('\n'),
             PATH: `${directory}:${previousEnv.PATH}`,
-            usedImage: 'app:2',
         })
         await stop(params)
         const calls = (await readFile(dockerCallsPath, 'utf8')).trim().split('\n').map(line => JSON.parse(line))
-        return calls
+        return calls.map(args => args[0] === 'rm'
+            ? [args[0], (containerNames ?? containers)[Number.parseInt(args[1], 16) - 1], args[2]]
+            : args)
     }
     finally {
         process.env = previousEnv
@@ -77,21 +68,16 @@ test('starting a missing container does not stop or prune anything', async () =>
 })
 
 test('explicit stop patterns retain group matching', async () => {
-    const calls = await runStop({ pattern: 'HOLISMADMIN' })
+    const calls = await runStop({ pattern: 'HOLISMADMIN' }, [...containers, 'HolismAdminApi', 'holismAdminPreview'])
     assert.deepEqual(calls.filter(args => args[0] === 'rm').map(args => args[1]), containers.slice(0, 2))
 })
 
-test('explicit stop without a selector still stops all containers', async () => {
-    const calls = await runStop()
+test('explicit stop without a selector stops only Node Compose containers', async () => {
+    const calls = await runStop({}, [...containers, 'HolismAdminApi', 'holismAdminPreview'])
     assert.deepEqual(calls.filter(args => args[0] === 'rm').map(args => args[1]), containers)
 })
 
-test('explicit stop removes unused versioned tags even when Docker has no containers to stop', async () => {
+test('empty daemon does not trigger cleanup', async () => {
     const calls = await runStop({}, [])
-    const removals = calls.filter(args => args[0] === 'image' && args[1] === 'rm')
-    assert.deepEqual(removals.map(args => args[3]), [
-        'mongo:9.0.2',
-        'maven:3.9.9-eclipse-temurin-21',
-        'registry.example:5000/app:v2',
-    ])
+    assert.equal(calls.some(args => ['rm', 'system', 'image'].includes(args[0])), false)
 })

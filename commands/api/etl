@@ -11,4 +11,4 @@ divide
 info "Extracting, transforming and loading ..."
 divide
 
-node ~/toMongo/process.js $@
+node ~/toMongo/process.js "$@"

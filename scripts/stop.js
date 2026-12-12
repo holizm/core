@@ -7,46 +7,32 @@ import {
 import matchesContainer from './matchesContainer.js'
 import { runOnTerminalAsync } from './terminal.js'
 
-const listContainers = async () => {
-    const out = await runOnTerminalAsync('docker ps -a -q 2>&1')
-    return (out || '')
-        .split('\n')
-        .map(id => id.trim())
-        .filter(Boolean)
-}
-
-const getContainerName = async id => {
-    const out = await runOnTerminalAsync(`docker inspect ${id} 2>&1`)
-    const match = out.match(/"Name":\s*"\/([^"]+)"/i)
-    return match?.[1] || ''
-}
-
-const removeContainer = async id => {
-    await runOnTerminalAsync(`docker rm ${id} --force 2>&1`)
-}
-
-const removeUnusedVersionedImages = async () => {
-    const images = await runOnTerminalAsync(`docker image ls --format '{{.Repository}}:{{.Tag}}'`)
-    for (const image of images.split('\n')) {
-        if (!/^[\w.:[\]/-]+:v?\d+(?:[._-][\w.-]*)?$/i.test(image)) continue
-        const containers = await runOnTerminalAsync(`docker ps -a -q --filter 'ancestor=${image}'`, { throwOnError: true })
-        if (!containers) await runOnTerminalAsync(`docker image rm -- '${image}'`)
-    }
-}
-
 export default async options => {
     const params = options ?? {}
-    const containers = await listContainers()
     const selector = params.containerName || params.pattern || 'all'
-
+    const containers = await runOnTerminalAsync(
+        "docker ps -a --no-trunc --format '{{json .}}'",
+        { throwOnError: true },
+    )
     let found = false
 
-    for (const id of containers) {
-        const name = await getContainerName(id)
+    for (const line of containers.split('\n').filter(Boolean)) {
+        const { ID, Names } = JSON.parse(line)
+        if (!matchesContainer(Names, params)) continue
+        if (!/^[a-f0-9]{64}$/.test(ID)) throw new Error('Invalid Docker container ID')
 
-        if (!matchesContainer(name, params)) {
-            continue
-        }
+        const metadata = await runOnTerminalAsync(
+            `docker inspect --format '{{json .Config.Labels}}' ${ID}`,
+            { throwOnError: true },
+        )
+        const labels = JSON.parse(metadata) ?? {}
+        const composePath = labels['com.docker.compose.project.config_files']
+        const match = /^\/tmp\/([\w.-]+)\/([\w.-]+)\/compose\.yaml$/.exec(composePath)
+        if (!match) continue
+
+        const [, repo, process] = match
+        const project = `${repo}-${process === 'cacheServer' ? 'cache-server' : process}`.toLowerCase()
+        if (labels['com.docker.compose.project'] !== project || !labels['com.docker.compose.service']) continue
 
         if (!found) {
             divide()
@@ -55,13 +41,8 @@ export default async options => {
             found = true
         }
 
-        await removeContainer(id)
-        check(name)
-    }
-
-    if (!params.containerName) {
-        if (found) await runOnTerminalAsync('docker system prune --force 2>&1')
-        if (found || !params.pattern) await removeUnusedVersionedImages()
+        await runOnTerminalAsync(`docker rm ${ID} --force`, { throwOnError: true })
+        check(Names)
     }
 
     if (!found) return

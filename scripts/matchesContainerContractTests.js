@@ -13,7 +13,7 @@ test('explicit stop patterns retain case-insensitive group matching', () => {
     const params = { pattern: 'holismcontrol' }
     assert.equal(matchesContainer('holismControlSite', params), true)
     assert.equal(matchesContainer('holismControlSiteApi', params), true)
-    assert.equal(matchesContainer('holismControlSite', params), false)
+    assert.equal(matchesContainer('holismSite', params), false)
 })
 
 test('an empty stop selector matches all containers', () => {

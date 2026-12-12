@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+. "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../scripts/logger.sh"
+
+info "Cleaning unused Docker resources across the current daemon ..."
+exec docker system prune
