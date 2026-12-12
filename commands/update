@@ -11,6 +11,12 @@ clearKeepingLastCommand "${0##*/}"
 if ! sudo apt update -o APT::Update::Error-Mode=any; then
     warning 'Some repositories could not refresh. Continuing with available package indexes.'
 fi
-sudo apt-get -y --no-remove --fix-broken install
-sudo apt full-upgrade -y
-scripts="$homeDir/core/scripts" "$homeDir/core/setupDev/compass" update
+if ! sudo apt-get -y --no-remove --fix-broken install; then
+    warning 'Dependency repair failed. Continuing with the system upgrade.'
+fi
+if ! sudo apt full-upgrade -y --fix-missing; then
+    warning 'Some system updates failed. Continuing with the Compass update.'
+fi
+if ! scripts="$homeDir/core/scripts" "$homeDir/core/setupDev/compass" update; then
+    warning 'The Compass update failed.'
+fi

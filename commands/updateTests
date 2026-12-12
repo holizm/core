@@ -19,7 +19,7 @@ clear() {
 }
 
 warning() {
-    printf '%s\n' "$*" > "$testDirectory/warning"
+    printf '%s\n' "$*" >> "$testDirectory/warnings"
 }
 
 sudo() {
@@ -30,41 +30,26 @@ sudo() {
     if [[ "$*" == 'apt-get -y --no-remove --fix-broken install' ]]; then
         return "$repairStatus"
     fi
-    return "$upgradeStatus"
+    if [[ "$*" == 'apt full-upgrade -y --fix-missing' ]]; then
+        return "$upgradeStatus"
+    fi
+    return 1
 }
 
 export -f getent clear sudo warning
 export refreshStatus=0 repairStatus=0 upgradeStatus=0 compassStatus=0
-bash "$commandPath"
-expectedRepair=$(printf '%s\n' 'apt update -o APT::Update::Error-Mode=any' 'apt-get -y --no-remove --fix-broken install')
-expectedUpgrade=$(printf '%s\n' "$expectedRepair" 'apt full-upgrade -y')
-expected=$(printf '%s\n' "$expectedUpgrade" 'compass')
-[[ "$(cat "$testDirectory/calls")" == "$expected" ]]
+expected=$(printf '%s\n' 'apt update -o APT::Update::Error-Mode=any' 'apt-get -y --no-remove --fix-broken install' 'apt full-upgrade -y --fix-missing' 'compass')
+checkUpdate() {
+    : > "$testDirectory/calls"
+    : > "$testDirectory/warnings"
+    bash "$commandPath"
+    [[ "$(cat "$testDirectory/calls")" == "$expected" ]]
+    [[ "$(wc -l < "$testDirectory/warnings")" -eq "$1" ]]
+}
 
-export refreshStatus=100
-rm "$testDirectory/calls"
-bash "$commandPath"
-[[ "$(cat "$testDirectory/calls")" == "$expected" ]]
-[[ -s "$testDirectory/warning" ]]
-
-export refreshStatus=0 repairStatus=100
-rm "$testDirectory/calls"
-if bash "$commandPath"; then
-    exit 1
-fi
-[[ "$(cat "$testDirectory/calls")" == "$expectedRepair" ]]
-
-export repairStatus=0 upgradeStatus=100
-rm "$testDirectory/calls"
-if bash "$commandPath"; then
-    exit 1
-fi
-[[ "$(cat "$testDirectory/calls")" == "$expectedUpgrade" ]]
-
-export upgradeStatus=0 compassStatus=1
-rm "$testDirectory/calls"
-if bash "$commandPath"; then
-    exit 1
-fi
-[[ "$(cat "$testDirectory/calls")" == "$expected" ]]
+checkUpdate 0
+export upgradeStatus=100
+checkUpdate 1
+export refreshStatus=100 repairStatus=100 compassStatus=1
+checkUpdate 4
 printf '%s\n' 'Update sequencing tests passed'
