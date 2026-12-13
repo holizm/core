@@ -5,7 +5,7 @@ services:
         container_name: ${containerName}
         hostname: site
         ports:
-            - "${deterministicPort}:${deterministicPort}"
+            - "127.0.0.1:${deterministicPort}:${deterministicPort}"
         working_dir: ${containerHome}/${repo}/${process}
         environment:
             - home=${containerHome}

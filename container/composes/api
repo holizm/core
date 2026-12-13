@@ -33,7 +33,7 @@ ${apiReadOnlyMounts}
             - ${home}/packages/api:${containerHome}/.npm
             - ${home}/.cache/mongodb-memory-server:${containerHome}/.cache/mongodb-memory-server
             - /tmp/${repo}/migration:/tmp/${repo}/migration
-            - /tmp/${repo}/storage:/tmp/${repo}storage
+            - /tmp/${repo}/storage:/storage
 
             - /etc/localtime:/etc/localtime:ro
             - /etc/timezone:/etc/timezone:ro
