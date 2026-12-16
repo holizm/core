@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+updates=$(cat)
+paths=$(mktemp /tmp/pushPolicyPaths.XXXXXXXX)
+cleanup() {
+    rm -f -- "$paths"
+}
+trap cleanup EXIT
+
+while read -r localRef localObject remoteRef remoteObject; do
+    if [[ -z "$localRef" || "$localObject" =~ ^0+$ ]]; then
+        continue
+    fi
+
+    range=("$localObject")
+    if [[ ! "$remoteObject" =~ ^0+$ ]]; then
+        if ! git cat-file -e "$remoteObject" 2>/dev/null; then
+            git fetch --no-tags --no-write-fetch-head "$2" "$remoteObject"
+        fi
+        range+=("^$remoteObject")
+    fi
+
+    git log --full-history --diff-merges=combined --diff-filter=ACMRT --format= --name-only -z \
+        "${range[@]}" -- ':(glob)**/policies' > "$paths"
+    while IFS= read -r -d '' file; do
+        if [[ "${file##*/}" == policies ]]; then
+            printf 'Outgoing commits for %s contain a local policies file: %q\n' "$remoteRef" "$file" >&2
+            exit 1
+        fi
+    done < "$paths"
+done <<< "$updates"
+
+if [[ -x "$platformOriginalPushHook" ]]; then
+    printf '%s\n' "$updates" | "$platformOriginalPushHook" "$@"
+fi

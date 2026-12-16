@@ -35,8 +35,10 @@ const content = [
     renderAgentPolicies(policies).trimEnd(),
 ].join('\n\n')
 
+const instruction = getContent(`${home}/core/agentPolicyInstruction`)
 for (const directory of accountDirectories) {
     const destinationPath = `${home}/${directory}/AGENTS.md`
-    writeFile(destinationPath, `${content}\n`)
+    writeFile(`${home}/${directory}/policies`, `${content}\n`)
+    writeFile(destinationPath, instruction)
     info(`Applied ${destinationPath}`)
 }
