@@ -94,6 +94,7 @@ services:
             merge site
             printf "\e[31m%s %s\e[0m\n" "https://localhost:${deterministicPort}"
             cd ${containerHome}/${repo}/${process}
+            install || exit $?
             initialize
             barrels && touch /tmp/siteReady
             tail -f /dev/null

@@ -15,6 +15,15 @@ lockName=$(printf '%s' "$PWD" | sha256sum | cut -d' ' -f1)
 exec 9>"${TMPDIR:-/tmp}/packageInstall${lockName}"
 flock 9
 
+if [[ "${1:-}" == --if-needed ]]; then
+    shift
+    if [[ -d node_modules && -f package-lock.json && -f package.json ]] &&
+        [[ "$(sha256sum package-lock.json | cut -d' ' -f1)" == "$(cat node_modules/.installedLockHash 2>/dev/null)" ]] &&
+        [[ "$(sha256sum package.json | cut -d' ' -f1)" == "$(cat node_modules/.installedPackageHash 2>/dev/null)" ]]; then
+        exit 0
+    fi
+fi
+
 if ! npm install --legacy-peer-deps --no-audit --no-fund "$@"; then
     printf 'Package installation failed. Fix the reported error and retry installPackages; the development shell stays available.\n' >&2
     exit 1
