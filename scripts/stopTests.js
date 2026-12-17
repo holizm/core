@@ -77,6 +77,11 @@ test('explicit stop without a selector stops only Node Compose containers', asyn
     assert.deepEqual(calls.filter(args => args[0] === 'rm').map(args => args[1]), containers)
 })
 
+test('container discovery requests only IDs and names to avoid disk usage scans', async () => {
+    const calls = await runStop({}, [])
+    assert.deepEqual(calls[0], ['ps', '-a', '--no-trunc', '--format', '{"ID":{{json .ID}},"Names":{{json .Names}}}'])
+})
+
 test('empty daemon does not trigger cleanup', async () => {
     const calls = await runStop({}, [])
     assert.equal(calls.some(args => ['rm', 'system', 'image'].includes(args[0])), false)

@@ -11,13 +11,16 @@ export default async options => {
     const params = options ?? {}
     const selector = params.containerName || params.pattern || 'all'
     const containers = await runOnTerminalAsync(
-        "docker ps -a --no-trunc --format '{{json .}}'",
+        `docker ps -a --no-trunc --format '{"ID":{{json .ID}},"Names":{{json .Names}}}'`,
         { throwOnError: true },
     )
     let found = false
 
     for (const line of containers.split('\n').filter(Boolean)) {
-        const { ID, Names } = JSON.parse(line)
+        const {
+            ID,
+            Names,
+        } = JSON.parse(line)
         if (!matchesContainer(Names, params)) continue
         if (!/^[a-f0-9]{64}$/.test(ID)) throw new Error('Invalid Docker container ID')
 
