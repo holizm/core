@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process'
 import findRepos from './findRepos.js'
 import isFile from './isFile.js'
 import {
@@ -6,16 +7,16 @@ import {
     info,
     warning,
 } from './logger.js'
-import {
-    runOnTerminal,
-    runStreaming,
-} from './terminal.js'
+import { runStreaming } from './terminal.js'
 
 const quote = value => `'${value.replaceAll(`'`, `'\\''`)}'`
 
 const getRepoStatus = (repoPath, files) => {
-    const git = `git -C ${quote(repoPath)}`
-    const status = runOnTerminal(`${git} status --porcelain=v1 --branch`)
+    const git = (...args) => execFileSync('git', ['-C', repoPath, ...args], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+    })
+    const status = git('status', '--porcelain=v1', '--branch').trimEnd()
     const [branch, ...changes] = status.split('\n')
     const porcelain = changes.join('\n')
     const diverged = /ahead \d+, behind/.test(branch)
@@ -38,13 +39,13 @@ const getRepoStatus = (repoPath, files) => {
 
     const changed = porcelain
         ? [
-            ...runOnTerminal(`${git} diff --name-only -z`).split('\0'),
-            ...runOnTerminal(`${git} diff --cached --name-only -z`).split('\0'),
-            ...runOnTerminal(`${git} ls-files --others --exclude-standard -z`).split('\0'),
+            ...git('diff', '--name-only', '-z').split('\0'),
+            ...git('diff', '--cached', '--name-only', '-z').split('\0'),
+            ...git('ls-files', '--others', '--exclude-standard', '-z').split('\0'),
         ]
         : []
     const committed = ahead
-        ? runOnTerminal(`${git} diff --name-only -z '@{upstream}...HEAD'`).split('\0')
+        ? git('diff', '--name-only', '-z', '@{upstream}...HEAD').split('\0')
         : []
     for (const file of [...changed, ...committed]) {
         if (!file) continue
@@ -63,7 +64,19 @@ const getRepoStatus = (repoPath, files) => {
 export default async searches => {
     const files = new Set()
     const repositories = [...new Set(searches.flatMap(findRepos))]
-    const statuses = repositories.map(repo => getRepoStatus(repo, files))
+    const statuses = repositories.map(repo => {
+        try {
+            return getRepoStatus(repo, files)
+        }
+        catch (e) {
+            error(`Skipping ${repo} — ${e.message}`)
+            const result = {
+                repo,
+                type: 'error',
+            }
+            return result
+        }
+    })
     if (files.size) {
         const check = quote(`${process.env.HOME}/core/commands/check`)
         try {

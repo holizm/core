@@ -43,6 +43,11 @@ test('status checks committed, staged and untracked files and continues after a 
     git('add staged.js')
     writeFileSync(join(repository, `untracked's file.js`), '')
 
+    const broken = join(directory, 'exampleBroken')
+    runOnTerminal(`git clone --no-hardlinks -q '${repository}' '${broken}'`, { throwOnError: true })
+    const head = git('rev-parse HEAD')
+    writeFileSync(join(broken, '.git', 'objects', head.slice(0, 2), head.slice(2)), '')
+
     const output = await runOnTerminalAsync(`node '${join(import.meta.dirname, '../commands/status')}' example`, {
         env: {
             ...process.env,
@@ -53,6 +58,8 @@ test('status checks committed, staged and untracked files and continues after a 
     for (const name of ['committed.js', 'staged.js', 'unstaged.js', `untracked's file.js`]) {
         assert.ok(output.includes(`Checked ${repository}/${name}\n`), output)
     }
+    assert.ok(output.includes(broken), output)
+    assert.ok(!output.includes(`Checked ${broken}/`), output)
     assert.deepEqual(output.match(/Started --noClear/g), ['Started --noClear'])
     assert.ok(!output.includes(`Checked ${repository}/base.js`), output)
 })
