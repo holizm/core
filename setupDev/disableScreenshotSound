@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+soundTheme=DevelopmentScreenshotSound
+soundDirectory="${XDG_DATA_HOME:-$HOME/.local/share}/sounds"
+themeDirectory="$soundDirectory/$soundTheme"
+soundSettings=org.gnome.desktop.sound
+
+currentTheme=$(gsettings get "$soundSettings" theme-name)
+currentTheme=${currentTheme#\'}
+currentTheme=${currentTheme%\'}
+
+mkdir -p -- "$themeDirectory/stereo"
+
+if [[ $currentTheme != "$soundTheme" ]]; then
+    cat > "$themeDirectory/index.theme" <<THEME
+[Sound Theme]
+Name=Development Screenshot Sound
+Inherits=$currentTheme
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo
+THEME
+fi
+
+touch -- "$themeDirectory/stereo/screen-capture.disabled" "$soundDirectory"
+gsettings set "$soundSettings" theme-name "$soundTheme"
