@@ -11,9 +11,7 @@ clearKeepingLastCommand "${0##*/}"
 if ! sudo apt update -o APT::Update::Error-Mode=any; then
     warning 'Some repositories could not refresh. Continuing with available package indexes.'
 fi
-if ! sudo apt-get -y --no-remove --fix-broken install; then
-    warning 'Dependency repair failed. Continuing with the system upgrade.'
-fi
+sudo apt-get -y --fix-broken install
 if ! sudo apt full-upgrade -y --fix-missing; then
     warning 'Some system updates failed. Continuing with the Compass update.'
 fi
