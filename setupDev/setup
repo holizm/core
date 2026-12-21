@@ -27,6 +27,7 @@ runSetupStep parallel install parallel
 runSetupStep progress install progress
 runSetupStep rename install rename
 runSetupStep baobab install baobab
+runSetupStep ncdu install ncdu
 runSetupStep dconfEditor install dconf-editor
 runSetupStep nginx install nginx
 runSetupStep kooha install kooha
