@@ -38,8 +38,7 @@ const main = async () => {
         repo,
     })
     const watchArguments = watchPaths.map(watchPath => `--watch ${watchPath}`).join(' ')
-    const command = `nodemon ${watchArguments} --ignore "${home}/.npm/**" --ignore "${home}/packages/**" --ignore "**/*.json" process.js`
-    console.log(command)
+    const command = `nodemon --quiet ${watchArguments} --ignore "${home}/.npm/**" --ignore "${home}/packages/**" --ignore "**/*.json" process.js`
     await runStreaming(`${command} &`)
 }
 

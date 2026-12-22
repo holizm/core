@@ -18,26 +18,53 @@ flock 9
 dependenciesAreInstalled() {
     node --input-type=module -e '
         import { readFileSync, existsSync } from "node:fs"
-        import { createRequire } from "node:module"
-        import { dirname, join } from "node:path"
+        import { builtinModules } from "node:module"
+        import { join } from "node:path"
         const manifest = JSON.parse(readFileSync("package.json", "utf8"))
-        const require = createRequire(join(process.cwd(), "package.json"))
+        const builtins = new Set(builtinModules.flatMap(name => [name, name.replace(/^node:/, "")]))
         const problems = []
         for (const name of Object.keys({ ...manifest.dependencies, ...manifest.optionalDependencies })) {
-            let entryPath
+            if (builtins.has(name)) continue
+            const packageDirectory = join(process.cwd(), "node_modules", name)
+            const packagePath = join(packageDirectory, "package.json")
             try {
-                entryPath = require.resolve(name)
+                const dependency = JSON.parse(readFileSync(packagePath, "utf8"))
+                const rootExports = dependency.exports?.["."]
+                const entry = dependency.main ?? (typeof rootExports === "string" ? rootExports : rootExports?.import?.default ?? rootExports?.import ?? rootExports?.require?.default ?? rootExports?.require ?? rootExports?.default)
+                if (entry && typeof entry === "string" && !existsSync(join(packageDirectory, entry))) problems.push(name)
+                if (!entry && !dependency.exports && !dependency.bin && !["index.js", "index.json", "index.node"].some(file => existsSync(join(packageDirectory, file)))) problems.push(name)
             } catch {
                 problems.push(name)
-                continue
             }
-            let directory = dirname(entryPath)
-            while (directory !== dirname(directory) && !existsSync(join(directory, "package.json"))) directory = dirname(directory)
-            if (!existsSync(join(directory, "package.json"))) problems.push(name)
         }
         if (problems.length) {
             console.error(`Missing or invalid dependencies: ${problems.join(", ")}`)
             process.exit(1)
+        }
+    '
+}
+
+removeBrokenDependencies() {
+    node --input-type=module -e '
+        import { readFileSync, existsSync, rmSync } from "node:fs"
+        import { builtinModules } from "node:module"
+        import { join } from "node:path"
+        const manifest = JSON.parse(readFileSync("package.json", "utf8"))
+        const builtins = new Set(builtinModules.flatMap(name => [name, name.replace(/^node:/, "")]))
+        for (const name of Object.keys({ ...manifest.dependencies, ...manifest.optionalDependencies })) {
+            if (builtins.has(name)) continue
+            const packageDirectory = join(process.cwd(), "node_modules", name)
+            try {
+                const dependency = JSON.parse(readFileSync(join(packageDirectory, "package.json"), "utf8"))
+                const rootExports = dependency.exports?.["."]
+                const entry = dependency.main ?? (typeof rootExports === "string" ? rootExports : rootExports?.import?.default ?? rootExports?.import ?? rootExports?.require?.default ?? rootExports?.require ?? rootExports?.default)
+                const hasFallbackEntry = ["index.js", "index.json", "index.node"].some(file => existsSync(join(packageDirectory, file)))
+                if (!entry && (dependency.exports || dependency.bin || hasFallbackEntry)) continue
+                if (entry && typeof entry === "string" && existsSync(join(packageDirectory, entry))) continue
+                rmSync(packageDirectory, { force: true, recursive: true })
+            } catch {
+                rmSync(packageDirectory, { force: true, recursive: true })
+            }
         }
     '
 }
@@ -58,7 +85,8 @@ if ! npm install --legacy-peer-deps --no-audit --no-fund "$@"; then
 fi
 
 if [[ -f package.json ]] && ! dependenciesAreInstalled; then
-    printf 'Installed dependencies are incomplete. Retrying npm install with --force.\n' >&2
+    printf 'Installed dependencies are incomplete. Replacing broken packages and retrying npm install.\n' >&2
+    removeBrokenDependencies
     if ! npm install --force --legacy-peer-deps --no-audit --no-fund "$@"; then
         printf 'Dependency repair failed. Fix the reported error and retry installPackages; the development shell stays available.\n' >&2
         exit 1
