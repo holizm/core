@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 
+import { spawn } from 'child_process'
 import extract from '../scripts/extract.js'
-import { info } from '../scripts/logger.js'
-import {
-    clearKeepingLastCommand,
-    runStreaming,
-} from '../scripts/terminal.js'
+import { error } from '../scripts/logger.js'
+import { clearKeepingLastCommand } from '../scripts/terminal.js'
 
 clearKeepingLastCommand()
 
@@ -33,5 +31,54 @@ if (!arg1) {
     count = 20
 }
 
-const command = `docker logs --follow --tail ${count} ${containerName}`
-await runStreaming(command)
+const child = spawn('docker', [
+    'logs',
+    '--follow',
+    '--tail',
+    String(count),
+    containerName,
+], {
+    stdio: ['inherit', 'pipe', 'pipe'],
+})
+let recentLogs = ''
+let interrupted = false
+
+const remember = chunk => {
+    recentLogs = `${recentLogs}${chunk}`.slice(-1024 * 1024)
+}
+
+child.stdout.on('data', chunk => {
+    process.stdout.write(chunk)
+    remember(chunk)
+})
+child.stderr.on('data', chunk => {
+    process.stderr.write(chunk)
+    remember(chunk)
+})
+
+const interrupt = () => {
+    interrupted = true
+    child.kill('SIGINT')
+}
+process.on('SIGINT', interrupt)
+
+try {
+    await new Promise((resolve, reject) => {
+        child.on('error', reject)
+        child.on('close', (code, signal) => {
+            if (code === 0 || interrupted && signal) {
+                resolve()
+                return
+            }
+            reject(new Error(signal ? `terminated by ${signal}` : `exit ${code}`))
+        })
+    })
+}
+finally {
+    process.off('SIGINT', interrupt)
+}
+
+if (/Failed to start up WiredTiger under any compatibility version|WiredTiger version file cannot be found/i.test(recentLogs)) {
+    const runnable = containerName.replace(/Databases$/, '')
+    error(`MongoDB could not open the existing database files after an engine upgrade. Run resetRunnable ${runnable} to recreate the database.`)
+}

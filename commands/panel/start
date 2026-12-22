@@ -26,6 +26,9 @@ const main = async () => {
     runOnTerminal('node ./validatePanelUi.js', {
         throwOnError: true,
     })
+    runOnTerminal(`node ${home}/core/commands/panel/stop`, {
+        throwOnError: true,
+    })
     runOnTerminal(`nohup ${home}/core/commands/panel/watch >/tmp/panelWatch.log 2>&1 &`, {
         throwOnError: true,
     })

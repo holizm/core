@@ -15,11 +15,39 @@ lockName=$(printf '%s' "$PWD" | sha256sum | cut -d' ' -f1)
 exec 9>"${TMPDIR:-/tmp}/packageInstall${lockName}"
 flock 9
 
+dependenciesAreInstalled() {
+    node --input-type=module -e '
+        import { readFileSync, existsSync } from "node:fs"
+        import { createRequire } from "node:module"
+        import { dirname, join } from "node:path"
+        const manifest = JSON.parse(readFileSync("package.json", "utf8"))
+        const require = createRequire(join(process.cwd(), "package.json"))
+        const problems = []
+        for (const name of Object.keys({ ...manifest.dependencies, ...manifest.optionalDependencies })) {
+            let entryPath
+            try {
+                entryPath = require.resolve(name)
+            } catch {
+                problems.push(name)
+                continue
+            }
+            let directory = dirname(entryPath)
+            while (directory !== dirname(directory) && !existsSync(join(directory, "package.json"))) directory = dirname(directory)
+            if (!existsSync(join(directory, "package.json"))) problems.push(name)
+        }
+        if (problems.length) {
+            console.error(`Missing or invalid dependencies: ${problems.join(", ")}`)
+            process.exit(1)
+        }
+    '
+}
+
 if [[ "${1:-}" == --if-needed ]]; then
     shift
     if [[ -d node_modules && -f package-lock.json && -f package.json ]] &&
         [[ "$(sha256sum package-lock.json | cut -d' ' -f1)" == "$(cat node_modules/.installedLockHash 2>/dev/null)" ]] &&
-        [[ "$(sha256sum package.json | cut -d' ' -f1)" == "$(cat node_modules/.installedPackageHash 2>/dev/null)" ]]; then
+        [[ "$(sha256sum package.json | cut -d' ' -f1)" == "$(cat node_modules/.installedPackageHash 2>/dev/null)" ]] &&
+        dependenciesAreInstalled; then
         exit 0
     fi
 fi
@@ -27,6 +55,18 @@ fi
 if ! npm install --legacy-peer-deps --no-audit --no-fund "$@"; then
     printf 'Package installation failed. Fix the reported error and retry installPackages; the development shell stays available.\n' >&2
     exit 1
+fi
+
+if [[ -f package.json ]] && ! dependenciesAreInstalled; then
+    printf 'Installed dependencies are incomplete. Retrying npm install with --force.\n' >&2
+    if ! npm install --force --legacy-peer-deps --no-audit --no-fund "$@"; then
+        printf 'Dependency repair failed. Fix the reported error and retry installPackages; the development shell stays available.\n' >&2
+        exit 1
+    fi
+    if ! dependenciesAreInstalled; then
+        printf 'Dependency repair finished, but declared dependencies are still missing or invalid.\n' >&2
+        exit 1
+    fi
 fi
 
 if [[ -d node_modules && -f package-lock.json ]]; then
