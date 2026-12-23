@@ -2,7 +2,7 @@ import path from 'path'
 import { existsSync } from 'fs'
 
 const policyRunner = path.resolve(import.meta.dirname, '../../policies/run.js')
-let runNumber = 0
+const runnerPromise = import(policyRunner)
 let output = ''
 let error = ''
 
@@ -25,8 +25,6 @@ process.on('message', async message => {
     output = ''
     error = ''
     process.exitCode = 0
-    process.argv[2] = message.file
-    process.argv[3] = message.policy
     if (!existsSync(message.file) || ['AGENTS.md', 'lock.json', 'report'].includes(path.basename(message.file)) || message.file.includes('/policies/')) {
         process.send({
             code: 0,
@@ -37,7 +35,8 @@ process.on('message', async message => {
         return
     }
     try {
-        const { policyBreaches } = await import(`${policyRunner}?run=${runNumber++}`)
+        const { policyBreaches, runFile } = await runnerPromise
+        await runFile(message.file, message.policy)
         process.send({
             breaches: [...(policyBreaches ?? [])],
             code: process.exitCode || 0,
