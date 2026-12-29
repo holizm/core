@@ -75,7 +75,7 @@
     "heterogenous": "ناهمگن", "heterogenousRemoval": "حذف ناهمگن", "hideActions": "مخفی کردن عملیات ها", "hideFilters": "مخفی کردن فیلترها",
     "hideTopPagination": "مخفی سازی صفحه بندی بالا", "hint": "راهنمایی", "home": "صفحه اصلی", "homogenous": "همگن",
     "horizontalRule": "خط افقی", "iban": "IBAN", "id": "شناسه", "identifier": "شناسه",
-    "imageAltText": "متن جایگزین", "imageCaption": "زیرنویس تصویر", "imageLink": "پیوند تصویر", "imageMissingAlt": "بدون متن جایگزین", "imageMissingTitle": "بدون عنوان", "imageSettings": "تنظیمات تصویر", "image": "تصویر", "imageDeletedSuccessfully": "تصویر با موفقیت حذف شد", "images": "تصاویر", "imageUploadedSuccessfully": "تصویر با موفقیت آپلود شد",
+    "mediaNextParagraph": "افزودن خط بعد", "videoCaption": "زیرنویس ویدیو", "videoSettings": "تنظیمات ویدیو", "imageAltText": "متن جایگزین", "imageCaption": "زیرنویس تصویر", "imageLink": "پیوند تصویر", "imageMissingAlt": "بدون متن جایگزین", "imageMissingTitle": "بدون عنوان", "imageSettings": "تنظیمات تصویر", "image": "تصویر", "imageDeletedSuccessfully": "تصویر با موفقیت حذف شد", "images": "تصاویر", "imageUploadedSuccessfully": "تصویر با موفقیت آپلود شد",
     "import": "درج کردن", "importance": "اهمیت", "inactive": "غیر فعال", "increasing": "افزایشی",
     "inherit": "ارث‌بری", "initialValue": "ارزش اولیه", "insert": "درج کنید", "insertColumnsAfter": "افزودن ستون بعد از ستون جاری",
     "insertColumnsBefore": "افزودن ستون قبل از ستون جاری", "insertRowAbove": "افزودن سطر بالای سطر جاری", "insertRowBelow": "افزودن سطر پایین سطر جاری", "insertTable": "درج جدول",

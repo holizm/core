@@ -75,7 +75,7 @@
     "heterogenous": "Heterogeneous", "heterogenousRemoval": "Heterogeneous removal", "hideActions": "Hide actions", "hideFilters": "Hide filters",
     "hideTopPagination": "Hide top pagination", "hint": "Hint", "home": "Home", "homogenous": "Homogeneous",
     "horizontalRule": "Horizontal rule", "iban": "IBAN", "id": "ID", "identifier": "Identifier",
-    "imageAltText": "Alternative text", "imageCaption": "Image caption", "imageLink": "Image link", "imageMissingAlt": "No alternative text", "imageMissingTitle": "No title", "imageSettings": "Image settings", "image": "Image", "imageDeletedSuccessfully": "Image deleted successfully", "images": "Images", "imageUploadedSuccessfully": "Image uploaded successfully",
+    "mediaNextParagraph": "Insert paragraph below", "videoCaption": "Video caption", "videoSettings": "Video settings", "imageAltText": "Alternative text", "imageCaption": "Image caption", "imageLink": "Image link", "imageMissingAlt": "No alternative text", "imageMissingTitle": "No title", "imageSettings": "Image settings", "image": "Image", "imageDeletedSuccessfully": "Image deleted successfully", "images": "Images", "imageUploadedSuccessfully": "Image uploaded successfully",
     "import": "Import", "importance": "Importance", "inactive": "Inactive", "increasing": "Increasing",
     "inherit": "Inherit", "initialValue": "Initial value", "insert": "Insert", "insertColumnsAfter": "Insert columns after",
     "insertColumnsBefore": "Insert columns before", "insertRowAbove": "Insert row above", "insertRowBelow": "Insert row below", "insertTable": "Insert table",
