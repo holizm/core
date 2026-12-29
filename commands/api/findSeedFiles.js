@@ -7,11 +7,15 @@ export default (processDirectory, home) => {
         cwd: dependencyDirectory,
         onlyFiles: true,
     }).map(file => file.split('/')[0])
-    const files = fg.sync(parts.map(part => `${home}/${part}/api/data/**/*.json`), {
+    const files = fg.sync(parts.flatMap(part => [
+        `${home}/${part}/api/data/**/*.js`,
+        `${home}/${part}/api/data/**/*.json`,
+    ]), {
         absolute: true,
         cwd: dependencyDirectory,
         onlyFiles: true,
     }).sort().filter(file => {
+        if (file.endsWith('.js')) return true
         const items = JSON.parse(getContent(file))
         return Array.isArray(items) && items.every(item => typeof item?.id === 'string' && item.id.length > 0)
     })

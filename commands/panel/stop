@@ -8,10 +8,17 @@ import {
     clearKeepingLastCommand,
     runOnTerminal,
 } from '../../scripts/terminal.js'
+import {
+    readFileSync,
+    readdirSync,
+    unlinkSync,
+} from 'node:fs'
+import { join } from 'node:path'
 
 clearKeepingLastCommand()
 
 const {
+    home,
     process: proc,
     repo,
 } = process.env
@@ -20,6 +27,28 @@ divide()
 info(`Stopping ~/${repo}/${proc} ...`)
 divide()
 
-runOnTerminal(`ps -ef | rg 'npm\|vite' | rg -v rg | awk '{print $2}' | xargs -r kill -9 >/dev/null 2>&1`)
-runOnTerminal(`ps -ef | rg 'npm\|serve' | rg -v rg | awk '{print $2}' | xargs -r kill -9 >/dev/null 2>&1`)
-runOnTerminal("pkill -9 -f 'vite'")
+runOnTerminal(`ps -eo pid=,args= | rg '${home}/${repo}/${proc}.*(vite|npm run dev)' | rg -v rg | awk '{print $1}' | xargs -r kill -9 >/dev/null 2>&1`)
+
+const lockDirectory = join(process.cwd(), 'node_modules/.vite/lock')
+try {
+    for (const file of readdirSync(lockDirectory)) {
+        if (!file.endsWith('.json')) continue
+        const lockPath = join(lockDirectory, file)
+        try {
+            const lock = JSON.parse(readFileSync(lockPath, 'utf8'))
+            if (lock.command !== 'dev' || lock.root !== process.cwd() || !Number.isInteger(lock.pid)) continue
+            try {
+                const processStat = readFileSync(`/proc/${lock.pid}/stat`, 'utf8')
+                const processState = processStat.slice(processStat.lastIndexOf(')') + 2).split(' ')[0]
+                if (processState === 'Z') unlinkSync(lockPath)
+            } catch (error) {
+                if (error.code === 'ENOENT') unlinkSync(lockPath)
+                else throw error
+            }
+        } catch (error) {
+            if (error.code !== 'ENOENT') throw error
+        }
+    }
+} catch (error) {
+    if (error.code !== 'ENOENT') throw error
+}

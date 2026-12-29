@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+
+import getApiRepo from '../scripts/getApiRepo.js'
+import isDir from '../scripts/isDir.js'
+import isFile from '../scripts/isFile.js'
+import {
+    errorAndExit,
+    info,
+    success,
+} from '../scripts/logger.js'
+import {
+    getContent,
+    getDirs,
+    getLines,
+    writeFile,
+} from '../scripts/os.js'
+import {
+    clearKeepingLastCommand,
+    runOnTerminalAsync,
+} from '../scripts/terminal.js'
+
+const org = 'holizm'
+const namePattern = /^[A-Za-z][A-Za-z0-9]*$/
+const concurrency = 8
+const home = process.env.HOME
+const [runnable] = process.argv.slice(2)
+
+clearKeepingLastCommand()
+
+if (!runnable || !namePattern.test(runnable)) {
+    errorAndExit('Usage: addAllDepedencies <runnable>')
+}
+
+if (!isDir(`${home}/${runnable}`)) {
+    errorAndExit(`Runnable not found: ${home}/${runnable}`)
+}
+
+const backingRepo = getApiRepo(runnable)
+const dependenciesPath = `${home}/${backingRepo}/common/dependencies`
+
+if (!isDir(`${home}/${backingRepo}/common`)) {
+    errorAndExit(`Missing common directory: ${home}/${backingRepo}/common`)
+}
+
+const listOrgRepos = async () => {
+    const output = await runOnTerminalAsync(`gh repo list ${org} --limit 1000 --json name -q '.[].name'`)
+    const repos = output.split('\n').map(repo => repo.trim()).filter(repo => namePattern.test(repo))
+    if (!repos.length) {
+        errorAndExit(`Could not list repositories of ${org} org`)
+    }
+    return repos
+}
+
+const hasRemotePartFile = async repo => {
+    const output = await runOnTerminalAsync(
+        `gh api repos/${org}/${repo}/contents --jq 'any(.[]; .name == "part" and .type == "file")' 2>/dev/null`
+    )
+    return output.trim() === 'true'
+}
+
+const isOrgDependency = async repo => isFile(`${home}/${repo}/part`)
+    || await hasRemotePartFile(repo)
+
+const mapConcurrent = async (items, limit, mapper) => {
+    const results = []
+    let index = 0
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+        while (index < items.length) {
+            const current = index++
+            results[current] = await mapper(items[current])
+        }
+    }))
+    return results
+}
+
+const orgRepos = await listOrgRepos()
+const dependencyFlags = await mapConcurrent(orgRepos, concurrency, isOrgDependency)
+const orgDependencies = orgRepos.filter((_, index) => dependencyFlags[index])
+
+const essentialPartsPath = `${home}/core/essentialParts`
+const essentialParts = isFile(essentialPartsPath) ? getLines(essentialPartsPath) : []
+const runnableRepos = [...new Set([runnable, backingRepo])]
+const runnableParts = runnableRepos.flatMap(repo =>
+    isDir(`${home}/${repo}`)
+        ? getDirs(`${home}/${repo}`).filter(dir => isFile(`${home}/${repo}/${dir}/part`))
+        : []
+)
+const excluded = new Set([...essentialParts, ...runnableParts])
+
+const existingDependencies = isFile(dependenciesPath) ? getLines(dependenciesPath) : []
+const dependencies = Array.from(new Set([...existingDependencies, ...orgDependencies]))
+    .filter(dependency => !excluded.has(dependency))
+    .sort()
+
+const content = `${dependencies.join('\n')}${dependencies.length ? '\n' : ''}`
+if (content === (isFile(dependenciesPath) ? getContent(dependenciesPath) : '')) {
+    info('No dependencies to add.')
+}
+else {
+    writeFile(dependenciesPath, content)
+    const added = dependencies.filter(dependency => !existingDependencies.includes(dependency))
+    success(`Added ${added.length} dependencies to ${dependenciesPath}`)
+    if (added.length) info(added.join('\n'))
+}
