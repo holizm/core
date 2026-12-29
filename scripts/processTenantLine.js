@@ -46,6 +46,7 @@ export default ({
 
     const params = {
         ...rest,
+        defaultLocale,
         host: localDomain,
         locales,
         tenant,

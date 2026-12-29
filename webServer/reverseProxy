@@ -25,7 +25,7 @@ server
         internal;
     }
 
-    location /
+${defaultLocaleRedirect}    location /
     {
         include ${webServerPath}/includes/${host};
     }
