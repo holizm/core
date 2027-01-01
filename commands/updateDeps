@@ -11,6 +11,16 @@ repos=("api" "panel" "site" "newSite" "core" "policies")
 mkdir -p "$tempDir"
 cd "$tempDir"
 
+pushWithRetry() {
+    local attempt
+    for attempt in 1 2 3 4 5 6; do
+        GIT_SSH_COMMAND='ssh -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=3' git push && return 0
+        echo Push failed for $repoName attempt $attempt of 6 >&2
+        sleep 5
+    done
+    return 1
+}
+
 for repoName in "${repos[@]}"; do
     echo "---- Processing $repoName ----"
 
@@ -37,7 +47,7 @@ for repoName in "${repos[@]}"; do
 
     if ! git diff --cached --quiet; then
         git commit -m "update dependencies"
-        git push
+        pushWithRetry
     else
         echo "No changes to commit for $repoName"
     fi
