@@ -7,6 +7,7 @@ test('processTenantLine resolves a local host from tenant data', () => {
         line: 'store example.com en,fa en admin',
         process: 'adminApi',
     })
+    assert.equal(params.defaultLocale, 'en')
     assert.equal(params.tenant, 'store')
     assert.equal(params.locales, 'en,fa')
     assert.equal(params.host, 'api.admin.example.local')

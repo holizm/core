@@ -1,7 +1,10 @@
+import isSite from './isSite.js'
+import kebabize from './kebabize.js'
 import { replaceVariablesIfChanged } from './os.js'
 
 export default params => {
     const {
+        defaultLocale,
         home,
         host,
         locales,
@@ -16,8 +19,26 @@ export default params => {
         .split(',')
         .filter(Boolean)
         .join('|')
+    const redirectDefaultLocale = isSite(params)
+        && locales.split(',').includes(defaultLocale)
+        && /^[a-z][a-zA-Z0-9]*$/.test(defaultLocale)
+    const defaultLocalePrefix = redirectDefaultLocale && kebabize(defaultLocale)
+    const defaultLocaleRedirect = redirectDefaultLocale
+        ?
+        `    if ($request_uri ~ "^/${defaultLocalePrefix}(/.*)$") {
+        return 301 https://$server_name$1;
+    }
+
+    if ($request_uri ~ "^/${defaultLocalePrefix}([?].*)?$") {
+        return 301 https://$server_name/$1;
+    }
+
+`
+        :
+        ''
     const templateParams = {
         ...params,
+        defaultLocaleRedirect,
         localesRegex,
     }
     const confFile = `${confDir}/${host}.conf`
